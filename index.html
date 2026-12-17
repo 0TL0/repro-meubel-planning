@@ -239,7 +239,6 @@
 
     .task-list { display: flex; flex-direction: column; gap: 7px; }
 
-    /* Compacte taakrij met details klein onder de taaknaam */
     .task-row {
       display: grid;
       grid-template-columns: 72px 1fr 92px 136px 136px;
@@ -315,6 +314,7 @@
     .badge.an { background: rgba(59, 130, 246, 0.26); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.55); }
     .badge.mi { background: rgba(249, 115, 22, 0.26); color: #fed7aa; border: 1px solid rgba(251, 146, 60, 0.55); }
     .badge.ied { background: rgba(168, 85, 247, 0.26); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.55); }
+    .badge.wk { background: rgba(34, 197, 94, 0.16); color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.35); }
 
     .badge.blocked { background: var(--blocked-bg); color: var(--blocked-text); border: 1px solid rgba(248, 113, 113, 0.45); }
     .badge.ready { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.4); }
@@ -337,7 +337,7 @@
     .status-doing { background: var(--doing-bg); color: var(--doing-text); border-color: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.35); }
     .status-done { background: var(--done-bg); color: var(--done-text); border-color: #10b981; }
 
-    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
     .week-card {
       background: var(--glass-bg);
       backdrop-filter: blur(12px);
@@ -345,14 +345,44 @@
       border: 1.5px solid #14532d;
       box-shadow: var(--glass-highlight);
       border-radius: 12px;
-      padding: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .week-card h3 { font-size: 0.98rem; display: flex; justify-content: space-between; align-items: center; color: #dcfce7; }
-    .week-card textarea { width: 100%; min-height: 75px; resize: vertical; }
-    .week-card input[type="number"] { width: 82px; }
+    .week-card .week-meta { font-size: 0.73rem; color: #86efac; display: flex; justify-content: space-between; gap: 6px; }
+    .week-tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(74, 222, 128, 0.2);
+    }
+    .week-task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 4px 6px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .week-task-item.done { opacity: 0.55; text-decoration: line-through; }
+    .week-task-item.doing { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+    .week-task-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .week-task-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
+    .week-task-btn {
+      padding: 2px 6px;
+      font-size: 0.68rem;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .week-card textarea { width: 100%; min-height: 58px; resize: vertical; font-size: 0.8rem; }
+    .week-card input[type="number"] { width: 74px; }
 
     .admin-panel { display: flex; flex-direction: column; gap: 16px; }
     .admin-box {
@@ -484,6 +514,9 @@
           <option value="Plint">Plint</option>
           <option value="Extra">Extra</option>
         </select>
+        <select id="weekFilter" onchange="render()">
+          <option value="">Alle weken</option>
+        </select>
         <select id="statusFilter" onchange="render()">
           <option value="">Alle statussen</option>
           <option value="doing">Mee bezig</option>
@@ -557,6 +590,10 @@
             </select>
           </div>
           <div class="field">
+            <label for="newWeek">Week (1–20)</label>
+            <input type="number" id="newWeek" min="1" max="20" value="1" />
+          </div>
+          <div class="field">
             <label for="newDeps">Afhankelijk van (nrs, komma)</label>
             <input type="text" id="newDeps" placeholder="Bijv. 1, 4" />
           </div>
@@ -569,7 +606,7 @@
       <div class="admin-box" style="overflow-x:auto;">
         <h2>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          <span>Alle taken beheren (afhankelijkheden &amp; wie wat doet)</span>
+          <span>Alle taken beheren (afhankelijkheden, week &amp; wie wat doet)</span>
         </h2>
         <table class="admin-table">
           <thead>
@@ -577,8 +614,9 @@
               <th>#</th>
               <th>Onderdeel</th>
               <th>Taaknaam</th>
-              <th>Gepland (min)</th>
+              <th>Min</th>
               <th>Wie</th>
+              <th>Week</th>
               <th>Afhankelijk van (nrs)</th>
               <th>Actie</th>
             </tr>
@@ -610,122 +648,121 @@
 
   <script>
     const INITIAL_NAMES = { An: "Anna", Mi: "Mirianna", Ied: "Iedereen" };
-    const SHORT_NAMES = { An: "An", Mi: "Mi", Ied: "Ied" };
 
-    // Alles begint op 0 (status: "todo", spent: 0)
+    // Alles begint op 0 (status: "todo", spent: 0), inclusief geplande week (1–20)
     const INITIAL_TASKS = [
-      // Pre
-      { id: 1, part: "Pre", name: "Werkteking lezen", mins: 15, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 2, part: "Pre", name: "Hout staat maken", mins: 30, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 3, part: "Pre", name: "Planning maken", mins: 120, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 4, part: "Pre", name: "Zaag plan maken", mins: 30, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 5, part: "Pre", name: "Tandverbinding uitrekenen", mins: 15, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 6, part: "Pre", name: "CNC tekening maken voor sier profiel", mins: 75, who: "Mi", deps: [1], status: "todo", spent: 0 },
-      { id: 7, part: "Pre", name: "CNC tekening maken voor handgreep", mins: 30, who: "Mi", deps: [1], status: "todo", spent: 0 },
-      { id: 8, part: "Pre", name: "CNC tekening maken voor mal plint", mins: 45, who: "Mi", deps: [1], status: "todo", spent: 0 },
-      { id: 9, part: "Pre", name: "CNC reserveren voor Sier profiel", mins: 5, who: "Ied", deps: [6], status: "todo", spent: 0 },
-      { id: 10, part: "Pre", name: "CNC reserveren voor Handgreep", mins: 5, who: "Ied", deps: [7], status: "todo", spent: 0 },
-      { id: 11, part: "Pre", name: "CNC reserveren voor Mal plint", mins: 5, who: "Ied", deps: [8], status: "todo", spent: 0 },
-      { id: 12, part: "Pre", name: "Lamellos inkopen", mins: 15, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 13, part: "Pre", name: "Clamex p-14 inkopen", mins: 15, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 14, part: "Pre", name: "Verstelbare poten inkopen", mins: 30, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 15, part: "Pre", name: "Scharnieren inkopen", mins: 30, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 16, part: "Pre", name: "Stof uitzoeken", mins: 15, who: "Ied", deps: [1], status: "todo", spent: 0 },
-      { id: 17, part: "Pre", name: "Foam uitzoeken", mins: 15, who: "Ied", deps: [1], status: "todo", spent: 0 },
-      { id: 18, part: "Pre", name: "Fineer / HPL uitzoeken en halen", mins: 30, who: "Ied", deps: [1], status: "todo", spent: 0 },
-      { id: 19, part: "Pre", name: "Laatste check doen (maten controleren)", mins: 60, who: "Ied", deps: [1, 4], status: "todo", spent: 0 },
-      // Bak
-      { id: 20, part: "Bak", name: "Massief hout halen voor bak", mins: 45, who: "Ied", deps: [19], status: "todo", spent: 0 },
-      { id: 21, part: "Bak", name: "Alle onderdelen VSBD - Bruto lengte", mins: 60, who: "An", deps: [20], status: "todo", spent: 0 },
-      { id: 22, part: "Bak", name: "45 graden hoek zagen", mins: 45, who: "Mi", deps: [21], status: "todo", spent: 0 },
-      { id: 23, part: "Bak", name: "CNC frezen voor frontjes", mins: 60, who: "Ied", deps: [9, 21], status: "todo", spent: 0 },
-      { id: 24, part: "Bak", name: "Tand verbinding uittekenen", mins: 30, who: "An", deps: [5, 21], status: "todo", spent: 0 },
-      { id: 25, part: "Bak", name: "Tand verbinding frezen", mins: 90, who: "Ied", deps: [24], status: "todo", spent: 0 },
-      { id: 26, part: "Bak", name: "Lip en groef tussenschotjes aftekenen", mins: 30, who: "An", deps: [21], status: "todo", spent: 0 },
-      { id: 27, part: "Bak", name: "Lip en groef tussenschotjes frezen", mins: 60, who: "Mi", deps: [26], status: "todo", spent: 0 },
-      { id: 28, part: "Bak", name: "Onderplank op maat zagen", mins: 15, who: "Ied", deps: [20], status: "todo", spent: 0 },
-      { id: 29, part: "Bak", name: "Onderplank fineren", mins: 30, who: "Mi", deps: [18, 28], status: "todo", spent: 0 },
-      { id: 30, part: "Bak", name: "Onderplank verven", mins: 45, who: "Mi", deps: [29], status: "todo", spent: 0 },
-      { id: 31, part: "Bak", name: "Lip en groef frezen, zijkanten en onderplank", mins: 60, who: "Mi", deps: [28, 21], status: "todo", spent: 0 },
-      { id: 32, part: "Bak", name: "Herlijsten VSBD - Miri", mins: 30, who: "Mi", deps: [20], status: "todo", spent: 0 },
-      { id: 33, part: "Bak", name: "Alle netto zagen", mins: 15, who: "Ied", deps: [22, 25], status: "todo", spent: 0 },
-      { id: 34, part: "Bak", name: "Alles schuren", mins: 60, who: "An", deps: [33], status: "todo", spent: 0 },
-      { id: 35, part: "Bak", name: "Alle onderdelen proef opstelling", mins: 30, who: "Ied", deps: [34, 30, 31], status: "todo", spent: 0 },
-      { id: 36, part: "Bak", name: "Laatste check doen op onderdelen", mins: 30, who: "An", deps: [35], status: "todo", spent: 0 },
-      { id: 37, part: "Bak", name: "Alle onderdelen lijmen", mins: 30, who: "Ied", deps: [36], status: "todo", spent: 0 },
-      { id: 38, part: "Bak", name: "Herlijsten lijmen", mins: 30, who: "Mi", deps: [32, 37], status: "todo", spent: 0 },
-      { id: 39, part: "Bak", name: "Herlijsten gelijk frezen", mins: 30, who: "Mi", deps: [38], status: "todo", spent: 0 },
-      { id: 40, part: "Bak", name: "Alles schuren", mins: 60, who: "An", deps: [39], status: "todo", spent: 0 },
-      { id: 41, part: "Bak", name: "Alles voorbereiden op afwerken", mins: 30, who: "Ied", deps: [40], status: "todo", spent: 0 },
-      { id: 42, part: "Bak", name: "Afwerken", mins: 30, who: "Ied", deps: [41], status: "todo", spent: 0 },
-      // Klep
-      { id: 43, part: "Klep", name: "Klep materiaal inkopen", mins: 30, who: "Ied", deps: [19], status: "todo", spent: 0 },
-      { id: 44, part: "Klep", name: "Op maat zagen", mins: 30, who: "Ied", deps: [43], status: "todo", spent: 0 },
-      { id: 45, part: "Klep", name: "45 graden hoek zagen", mins: 60, who: "Ied", deps: [44], status: "todo", spent: 0 },
-      { id: 46, part: "Klep", name: "Onderplaat voorbereiden op verven en fineer", mins: 30, who: "An", deps: [44], status: "todo", spent: 0 },
-      { id: 47, part: "Klep", name: "Scharnieren aftekenen", mins: 15, who: "An", deps: [15, 44], status: "todo", spent: 0 },
-      { id: 48, part: "Klep", name: "Scharnieren voorboren", mins: 30, who: "An", deps: [47], status: "todo", spent: 0 },
-      { id: 49, part: "Klep", name: "Onderkant verven", mins: 60, who: "An", deps: [46], status: "todo", spent: 0 },
-      { id: 50, part: "Klep", name: "Stof inkopen", mins: 60, who: "Ied", deps: [16], status: "todo", spent: 0 },
-      { id: 51, part: "Klep", name: "Stof op maat maken", mins: 30, who: "Ied", deps: [50], status: "todo", spent: 0 },
-      { id: 52, part: "Klep", name: "Foam inkopen", mins: 60, who: "Ied", deps: [17], status: "todo", spent: 0 },
-      { id: 53, part: "Klep", name: "Foam op maat maken", mins: 30, who: "Ied", deps: [52], status: "todo", spent: 0 },
-      { id: 54, part: "Klep", name: "Stofferen", mins: 360, who: "Ied", deps: [51, 53], status: "todo", spent: 0 },
-      { id: 55, part: "Klep", name: "Onderplaat monteren", mins: 30, who: "An", deps: [49, 54], status: "todo", spent: 0 },
-      { id: 56, part: "Klep", name: "Scharnieren monteren", mins: 30, who: "An", deps: [48, 55], status: "todo", spent: 0 },
-      { id: 57, part: "Klep", name: "Fineer halen", mins: 30, who: "Mi", deps: [18], status: "todo", spent: 0 },
-      { id: 58, part: "Klep", name: "Fineer zagen", mins: 30, who: "Mi", deps: [57], status: "todo", spent: 0 },
-      { id: 59, part: "Klep", name: "Fineer plakken", mins: 15, who: "Mi", deps: [58], status: "todo", spent: 0 },
-      { id: 60, part: "Klep", name: "Volledig schuren", mins: 30, who: "Mi", deps: [59], status: "todo", spent: 0 },
-      { id: 61, part: "Klep", name: "Volledig afwerken", mins: 45, who: "An", deps: [56, 60], status: "todo", spent: 0 },
-      // Down
-      { id: 62, part: "Down", name: "Materiaal inkopen", mins: 30, who: "Ied", deps: [19], status: "todo", spent: 0 },
-      { id: 63, part: "Down", name: "Planken op maat zagen", mins: 60, who: "Ied", deps: [62], status: "todo", spent: 0 },
-      { id: 64, part: "Down", name: "Lamellos aftekenen", mins: 30, who: "An", deps: [12, 63], status: "todo", spent: 0 },
-      { id: 65, part: "Down", name: "Lamellos frezen", mins: 45, who: "Mi", deps: [64], status: "todo", spent: 0 },
-      { id: 66, part: "Down", name: "Rijboringen aftekenen", mins: 30, who: "Mi", deps: [63], status: "todo", spent: 0 },
-      { id: 67, part: "Down", name: "Rijboringen boren", mins: 30, who: "Mi", deps: [66], status: "todo", spent: 0 },
-      { id: 68, part: "Down", name: "Lip en groef aftekenen achterwand", mins: 15, who: "Mi", deps: [63], status: "todo", spent: 0 },
-      { id: 69, part: "Down", name: "Lip en groef frezen achterwand", mins: 60, who: "Ied", deps: [68], status: "todo", spent: 0 },
-      { id: 70, part: "Down", name: "Kanten band / herlijst op maat maken", mins: 45, who: "An", deps: [63], status: "todo", spent: 0 },
-      { id: 71, part: "Down", name: "Kanten band / herlijst voorbereiden", mins: 60, who: "An", deps: [70], status: "todo", spent: 0 },
-      { id: 72, part: "Down", name: "Kanten band / herlijst plakken", mins: 45, who: "An", deps: [71], status: "todo", spent: 0 },
-      { id: 73, part: "Down", name: "Kanten band / herlijsten gelijk frezen", mins: 60, who: "An", deps: [72], status: "todo", spent: 0 },
-      { id: 74, part: "Down", name: "Planken voorbereiden op verven", mins: 120, who: "Mi", deps: [65, 67, 69, 73], status: "todo", spent: 0 },
-      { id: 75, part: "Down", name: "Planken verven", mins: 360, who: "Ied", deps: [74], status: "todo", spent: 0 },
-      { id: 76, part: "Down", name: "Proef opstelling maken", mins: 30, who: "Ied", deps: [75], status: "todo", spent: 0 },
-      { id: 77, part: "Down", name: "Laatste check", mins: 60, who: "Ied", deps: [76], status: "todo", spent: 0 },
-      { id: 78, part: "Down", name: "Lijmen", mins: 60, who: "Ied", deps: [77], status: "todo", spent: 0 },
-      { id: 79, part: "Down", name: "Verstelbare poten aftekenen", mins: 30, who: "An", deps: [14, 78], status: "todo", spent: 0 },
-      { id: 80, part: "Down", name: "Verstelbare poten voorboren", mins: 30, who: "An", deps: [79], status: "todo", spent: 0 },
-      { id: 81, part: "Down", name: "Verstelbare poten monteren", mins: 60, who: "An", deps: [80], status: "todo", spent: 0 },
-      { id: 82, part: "Down", name: "Onderstel aan bak bevestigen", mins: 60, who: "An", deps: [42, 81], status: "todo", spent: 0 },
-      // Plint
-      { id: 83, part: "Plint", name: "CNC frezen voor mal", mins: 150, who: "Mi", deps: [8, 11], status: "todo", spent: 0 },
-      { id: 84, part: "Plint", name: "Buig multiplex dwars inkopen", mins: 60, who: "Mi", deps: [19], status: "todo", spent: 0 },
-      { id: 85, part: "Plint", name: "Buig multiplex zagen", mins: 60, who: "Mi", deps: [84], status: "todo", spent: 0 },
-      { id: 86, part: "Plint", name: "Buigmal in elkaar zetten", mins: 30, who: "Mi", deps: [83], status: "todo", spent: 0 },
-      { id: 87, part: "Plint", name: "Buigmal volledig afwerken voor buigen", mins: 30, who: "Mi", deps: [86], status: "todo", spent: 0 },
-      { id: 88, part: "Plint", name: "Buigen van buigmultiplex", mins: 180, who: "Mi", deps: [85, 87], status: "todo", spent: 0 },
-      { id: 89, part: "Plint", name: "Aftekenen lamellos", mins: 30, who: "An", deps: [13, 88], status: "todo", spent: 0 },
-      { id: 90, part: "Plint", name: "Lamellos frezen (clamex)", mins: 60, who: "An", deps: [89], status: "todo", spent: 0 },
-      { id: 91, part: "Plint", name: "Proef opstelling", mins: 30, who: "Ied", deps: [90], status: "todo", spent: 0 },
-      { id: 92, part: "Plint", name: "Laatste check", mins: 30, who: "Ied", deps: [91], status: "todo", spent: 0 },
-      { id: 93, part: "Plint", name: "Alles schuren en voorbereiden op verven", mins: 60, who: "Ied", deps: [92], status: "todo", spent: 0 },
-      { id: 94, part: "Plint", name: "Verven van buigmultiplex", mins: 120, who: "Ied", deps: [93], status: "todo", spent: 0 },
-      { id: 95, part: "Plint", name: "Plint monteren aan onderstel", mins: 30, who: "An", deps: [82, 94], status: "todo", spent: 0 },
-      // Extra
-      { id: 96, part: "Extra", name: "Leg plank versieren", mins: 120, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 97, part: "Extra", name: "Groef toevoegen voor LED", mins: 60, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 98, part: "Extra", name: "Meerdere leg planken maken", mins: 120, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 99, part: "Extra", name: "Inlegplank met stof voor in bak", mins: 120, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 100, part: "Extra", name: "Achterwand laseren", mins: 180, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 101, part: "Extra", name: "Herlijsten laseren", mins: 60, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 102, part: "Extra", name: "Stekker blok toevoegen", mins: 60, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 103, part: "Extra", name: "Ophang haakjes", mins: 30, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 104, part: "Extra", name: "Sorteer bakjes maken", mins: 240, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 105, part: "Extra", name: "Onderplaat klep versieren", mins: 120, who: "Ied", deps: [], status: "todo", spent: 0 },
-      { id: 106, part: "Extra", name: "Magneet sluiting verwerken in klep en front", mins: 60, who: "Ied", deps: [], status: "todo", spent: 0 }
+      // Pre (Week 1–2)
+      { id: 1, part: "Pre", name: "Werkteking lezen", mins: 15, who: "Ied", week: 1, deps: [], status: "todo", spent: 0 },
+      { id: 2, part: "Pre", name: "Hout staat maken", mins: 30, who: "An", week: 1, deps: [1], status: "todo", spent: 0 },
+      { id: 3, part: "Pre", name: "Planning maken", mins: 120, who: "An", week: 1, deps: [1], status: "todo", spent: 0 },
+      { id: 4, part: "Pre", name: "Zaag plan maken", mins: 30, who: "An", week: 1, deps: [1], status: "todo", spent: 0 },
+      { id: 5, part: "Pre", name: "Tandverbinding uitrekenen", mins: 15, who: "An", week: 1, deps: [1], status: "todo", spent: 0 },
+      { id: 6, part: "Pre", name: "CNC tekening maken voor sier profiel", mins: 75, who: "Mi", week: 1, deps: [1], status: "todo", spent: 0 },
+      { id: 7, part: "Pre", name: "CNC tekening maken voor handgreep", mins: 30, who: "Mi", week: 1, deps: [1], status: "todo", spent: 0 },
+      { id: 8, part: "Pre", name: "CNC tekening maken voor mal plint", mins: 45, who: "Mi", week: 1, deps: [1], status: "todo", spent: 0 },
+      { id: 9, part: "Pre", name: "CNC reserveren voor Sier profiel", mins: 5, who: "Ied", week: 2, deps: [6], status: "todo", spent: 0 },
+      { id: 10, part: "Pre", name: "CNC reserveren voor Handgreep", mins: 5, who: "Ied", week: 2, deps: [7], status: "todo", spent: 0 },
+      { id: 11, part: "Pre", name: "CNC reserveren voor Mal plint", mins: 5, who: "Ied", week: 2, deps: [8], status: "todo", spent: 0 },
+      { id: 12, part: "Pre", name: "Lamellos inkopen", mins: 15, who: "An", week: 2, deps: [1], status: "todo", spent: 0 },
+      { id: 13, part: "Pre", name: "Clamex p-14 inkopen", mins: 15, who: "An", week: 2, deps: [1], status: "todo", spent: 0 },
+      { id: 14, part: "Pre", name: "Verstelbare poten inkopen", mins: 30, who: "An", week: 2, deps: [1], status: "todo", spent: 0 },
+      { id: 15, part: "Pre", name: "Scharnieren inkopen", mins: 30, who: "An", week: 2, deps: [1], status: "todo", spent: 0 },
+      { id: 16, part: "Pre", name: "Stof uitzoeken", mins: 15, who: "Ied", week: 2, deps: [1], status: "todo", spent: 0 },
+      { id: 17, part: "Pre", name: "Foam uitzoeken", mins: 15, who: "Ied", week: 2, deps: [1], status: "todo", spent: 0 },
+      { id: 18, part: "Pre", name: "Fineer / HPL uitzoeken en halen", mins: 30, who: "Ied", week: 2, deps: [1], status: "todo", spent: 0 },
+      { id: 19, part: "Pre", name: "Laatste check doen (maten controleren)", mins: 60, who: "Ied", week: 2, deps: [1, 4], status: "todo", spent: 0 },
+      // Bak (Week 3–7)
+      { id: 20, part: "Bak", name: "Massief hout halen voor bak", mins: 45, who: "Ied", week: 3, deps: [19], status: "todo", spent: 0 },
+      { id: 21, part: "Bak", name: "Alle onderdelen VSBD - Bruto lengte", mins: 60, who: "An", week: 3, deps: [20], status: "todo", spent: 0 },
+      { id: 22, part: "Bak", name: "45 graden hoek zagen", mins: 45, who: "Mi", week: 3, deps: [21], status: "todo", spent: 0 },
+      { id: 23, part: "Bak", name: "CNC frezen voor frontjes", mins: 60, who: "Ied", week: 3, deps: [9, 21], status: "todo", spent: 0 },
+      { id: 24, part: "Bak", name: "Tand verbinding uittekenen", mins: 30, who: "An", week: 4, deps: [5, 21], status: "todo", spent: 0 },
+      { id: 25, part: "Bak", name: "Tand verbinding frezen", mins: 90, who: "Ied", week: 4, deps: [24], status: "todo", spent: 0 },
+      { id: 26, part: "Bak", name: "Lip en groef tussenschotjes aftekenen", mins: 30, who: "An", week: 4, deps: [21], status: "todo", spent: 0 },
+      { id: 27, part: "Bak", name: "Lip en groef tussenschotjes frezen", mins: 60, who: "Mi", week: 4, deps: [26], status: "todo", spent: 0 },
+      { id: 28, part: "Bak", name: "Onderplank op maat zagen", mins: 15, who: "Ied", week: 5, deps: [20], status: "todo", spent: 0 },
+      { id: 29, part: "Bak", name: "Onderplank fineren", mins: 30, who: "Mi", week: 5, deps: [18, 28], status: "todo", spent: 0 },
+      { id: 30, part: "Bak", name: "Onderplank verven", mins: 45, who: "Mi", week: 5, deps: [29], status: "todo", spent: 0 },
+      { id: 31, part: "Bak", name: "Lip en groef frezen, zijkanten en onderplank", mins: 60, who: "Mi", week: 5, deps: [28, 21], status: "todo", spent: 0 },
+      { id: 32, part: "Bak", name: "Herlijsten VSBD - Miri", mins: 30, who: "Mi", week: 5, deps: [20], status: "todo", spent: 0 },
+      { id: 33, part: "Bak", name: "Alle netto zagen", mins: 15, who: "Ied", week: 6, deps: [22, 25], status: "todo", spent: 0 },
+      { id: 34, part: "Bak", name: "Alles schuren", mins: 60, who: "An", week: 6, deps: [33], status: "todo", spent: 0 },
+      { id: 35, part: "Bak", name: "Alle onderdelen proef opstelling", mins: 30, who: "Ied", week: 6, deps: [34, 30, 31], status: "todo", spent: 0 },
+      { id: 36, part: "Bak", name: "Laatste check doen op onderdelen", mins: 30, who: "An", week: 6, deps: [35], status: "todo", spent: 0 },
+      { id: 37, part: "Bak", name: "Alle onderdelen lijmen", mins: 30, who: "Ied", week: 7, deps: [36], status: "todo", spent: 0 },
+      { id: 38, part: "Bak", name: "Herlijsten lijmen", mins: 30, who: "Mi", week: 7, deps: [32, 37], status: "todo", spent: 0 },
+      { id: 39, part: "Bak", name: "Herlijsten gelijk frezen", mins: 30, who: "Mi", week: 7, deps: [38], status: "todo", spent: 0 },
+      { id: 40, part: "Bak", name: "Alles schuren", mins: 60, who: "An", week: 7, deps: [39], status: "todo", spent: 0 },
+      { id: 41, part: "Bak", name: "Alles voorbereiden op afwerken", mins: 30, who: "Ied", week: 7, deps: [40], status: "todo", spent: 0 },
+      { id: 42, part: "Bak", name: "Afwerken", mins: 30, who: "Ied", week: 7, deps: [41], status: "todo", spent: 0 },
+      // Klep (Week 8–11)
+      { id: 43, part: "Klep", name: "Klep materiaal inkopen", mins: 30, who: "Ied", week: 8, deps: [19], status: "todo", spent: 0 },
+      { id: 44, part: "Klep", name: "Op maat zagen", mins: 30, who: "Ied", week: 8, deps: [43], status: "todo", spent: 0 },
+      { id: 45, part: "Klep", name: "45 graden hoek zagen", mins: 60, who: "Ied", week: 8, deps: [44], status: "todo", spent: 0 },
+      { id: 46, part: "Klep", name: "Onderplaat voorbereiden op verven en fineer", mins: 30, who: "An", week: 8, deps: [44], status: "todo", spent: 0 },
+      { id: 47, part: "Klep", name: "Scharnieren aftekenen", mins: 15, who: "An", week: 8, deps: [15, 44], status: "todo", spent: 0 },
+      { id: 48, part: "Klep", name: "Scharnieren voorboren", mins: 30, who: "An", week: 9, deps: [47], status: "todo", spent: 0 },
+      { id: 49, part: "Klep", name: "Onderkant verven", mins: 60, who: "An", week: 9, deps: [46], status: "todo", spent: 0 },
+      { id: 50, part: "Klep", name: "Stof inkopen", mins: 60, who: "Ied", week: 9, deps: [16], status: "todo", spent: 0 },
+      { id: 51, part: "Klep", name: "Stof op maat maken", mins: 30, who: "Ied", week: 9, deps: [50], status: "todo", spent: 0 },
+      { id: 52, part: "Klep", name: "Foam inkopen", mins: 60, who: "Ied", week: 10, deps: [17], status: "todo", spent: 0 },
+      { id: 53, part: "Klep", name: "Foam op maat maken", mins: 30, who: "Ied", week: 10, deps: [52], status: "todo", spent: 0 },
+      { id: 54, part: "Klep", name: "Stofferen", mins: 360, who: "Ied", week: 10, deps: [51, 53], status: "todo", spent: 0 },
+      { id: 55, part: "Klep", name: "Onderplaat monteren", mins: 30, who: "An", week: 11, deps: [49, 54], status: "todo", spent: 0 },
+      { id: 56, part: "Klep", name: "Scharnieren monteren", mins: 30, who: "An", week: 11, deps: [48, 55], status: "todo", spent: 0 },
+      { id: 57, part: "Klep", name: "Fineer halen", mins: 30, who: "Mi", week: 11, deps: [18], status: "todo", spent: 0 },
+      { id: 58, part: "Klep", name: "Fineer zagen", mins: 30, who: "Mi", week: 11, deps: [57], status: "todo", spent: 0 },
+      { id: 59, part: "Klep", name: "Fineer plakken", mins: 15, who: "Mi", week: 11, deps: [58], status: "todo", spent: 0 },
+      { id: 60, part: "Klep", name: "Volledig schuren", mins: 30, who: "Mi", week: 11, deps: [59], status: "todo", spent: 0 },
+      { id: 61, part: "Klep", name: "Volledig afwerken", mins: 45, who: "An", week: 11, deps: [56, 60], status: "todo", spent: 0 },
+      // Down (Week 12–15)
+      { id: 62, part: "Down", name: "Materiaal inkopen", mins: 30, who: "Ied", week: 12, deps: [19], status: "todo", spent: 0 },
+      { id: 63, part: "Down", name: "Planken op maat zagen", mins: 60, who: "Ied", week: 12, deps: [62], status: "todo", spent: 0 },
+      { id: 64, part: "Down", name: "Lamellos aftekenen", mins: 30, who: "An", week: 12, deps: [12, 63], status: "todo", spent: 0 },
+      { id: 65, part: "Down", name: "Lamellos frezen", mins: 45, who: "Mi", week: 12, deps: [64], status: "todo", spent: 0 },
+      { id: 66, part: "Down", name: "Rijboringen aftekenen", mins: 30, who: "Mi", week: 12, deps: [63], status: "todo", spent: 0 },
+      { id: 67, part: "Down", name: "Rijboringen boren", mins: 30, who: "Mi", week: 12, deps: [66], status: "todo", spent: 0 },
+      { id: 68, part: "Down", name: "Lip en groef aftekenen achterwand", mins: 15, who: "Mi", week: 13, deps: [63], status: "todo", spent: 0 },
+      { id: 69, part: "Down", name: "Lip en groef frezen achterwand", mins: 60, who: "Ied", week: 13, deps: [68], status: "todo", spent: 0 },
+      { id: 70, part: "Down", name: "Kanten band / herlijst op maat maken", mins: 45, who: "An", week: 13, deps: [63], status: "todo", spent: 0 },
+      { id: 71, part: "Down", name: "Kanten band / herlijst voorbereiden", mins: 60, who: "An", week: 13, deps: [70], status: "todo", spent: 0 },
+      { id: 72, part: "Down", name: "Kanten band / herlijst plakken", mins: 45, who: "An", week: 13, deps: [71], status: "todo", spent: 0 },
+      { id: 73, part: "Down", name: "Kanten band / herlijsten gelijk frezen", mins: 60, who: "An", week: 13, deps: [72], status: "todo", spent: 0 },
+      { id: 74, part: "Down", name: "Planken voorbereiden op verven", mins: 120, who: "Mi", week: 14, deps: [65, 67, 69, 73], status: "todo", spent: 0 },
+      { id: 75, part: "Down", name: "Planken verven", mins: 360, who: "Ied", week: 14, deps: [74], status: "todo", spent: 0 },
+      { id: 76, part: "Down", name: "Proef opstelling maken", mins: 30, who: "Ied", week: 15, deps: [75], status: "todo", spent: 0 },
+      { id: 77, part: "Down", name: "Laatste check", mins: 60, who: "Ied", week: 15, deps: [76], status: "todo", spent: 0 },
+      { id: 78, part: "Down", name: "Lijmen", mins: 60, who: "Ied", week: 15, deps: [77], status: "todo", spent: 0 },
+      { id: 79, part: "Down", name: "Verstelbare poten aftekenen", mins: 30, who: "An", week: 15, deps: [14, 78], status: "todo", spent: 0 },
+      { id: 80, part: "Down", name: "Verstelbare poten voorboren", mins: 30, who: "An", week: 15, deps: [79], status: "todo", spent: 0 },
+      { id: 81, part: "Down", name: "Verstelbare poten monteren", mins: 60, who: "An", week: 15, deps: [80], status: "todo", spent: 0 },
+      { id: 82, part: "Down", name: "Onderstel aan bak bevestigen", mins: 60, who: "An", week: 15, deps: [42, 81], status: "todo", spent: 0 },
+      // Plint (Week 16–18)
+      { id: 83, part: "Plint", name: "CNC frezen voor mal", mins: 150, who: "Mi", week: 16, deps: [8, 11], status: "todo", spent: 0 },
+      { id: 84, part: "Plint", name: "Buig multiplex dwars inkopen", mins: 60, who: "Mi", week: 16, deps: [19], status: "todo", spent: 0 },
+      { id: 85, part: "Plint", name: "Buig multiplex zagen", mins: 60, who: "Mi", week: 16, deps: [84], status: "todo", spent: 0 },
+      { id: 86, part: "Plint", name: "Buigmal in elkaar zetten", mins: 30, who: "Mi", week: 16, deps: [83], status: "todo", spent: 0 },
+      { id: 87, part: "Plint", name: "Buigmal volledig afwerken voor buigen", mins: 30, who: "Mi", week: 17, deps: [86], status: "todo", spent: 0 },
+      { id: 88, part: "Plint", name: "Buigen van buigmultiplex", mins: 180, who: "Mi", week: 17, deps: [85, 87], status: "todo", spent: 0 },
+      { id: 89, part: "Plint", name: "Aftekenen lamellos", mins: 30, who: "An", week: 17, deps: [13, 88], status: "todo", spent: 0 },
+      { id: 90, part: "Plint", name: "Lamellos frezen (clamex)", mins: 60, who: "An", week: 17, deps: [89], status: "todo", spent: 0 },
+      { id: 91, part: "Plint", name: "Proef opstelling", mins: 30, who: "Ied", week: 18, deps: [90], status: "todo", spent: 0 },
+      { id: 92, part: "Plint", name: "Laatste check", mins: 30, who: "Ied", week: 18, deps: [91], status: "todo", spent: 0 },
+      { id: 93, part: "Plint", name: "Alles schuren en voorbereiden op verven", mins: 60, who: "Ied", week: 18, deps: [92], status: "todo", spent: 0 },
+      { id: 94, part: "Plint", name: "Verven van buigmultiplex", mins: 120, who: "Ied", week: 18, deps: [93], status: "todo", spent: 0 },
+      { id: 95, part: "Plint", name: "Plint monteren aan onderstel", mins: 30, who: "An", week: 18, deps: [82, 94], status: "todo", spent: 0 },
+      // Extra (Week 19–20)
+      { id: 96, part: "Extra", name: "Leg plank versieren", mins: 120, who: "Ied", week: 19, deps: [], status: "todo", spent: 0 },
+      { id: 97, part: "Extra", name: "Groef toevoegen voor LED", mins: 60, who: "Ied", week: 19, deps: [], status: "todo", spent: 0 },
+      { id: 98, part: "Extra", name: "Meerdere leg planken maken", mins: 120, who: "Ied", week: 19, deps: [], status: "todo", spent: 0 },
+      { id: 99, part: "Extra", name: "Inlegplank met stof voor in bak", mins: 120, who: "Ied", week: 19, deps: [], status: "todo", spent: 0 },
+      { id: 100, part: "Extra", name: "Achterwand laseren", mins: 180, who: "Ied", week: 19, deps: [], status: "todo", spent: 0 },
+      { id: 101, part: "Extra", name: "Herlijsten laseren", mins: 60, who: "Ied", week: 20, deps: [], status: "todo", spent: 0 },
+      { id: 102, part: "Extra", name: "Stekker blok toevoegen", mins: 60, who: "Ied", week: 20, deps: [], status: "todo", spent: 0 },
+      { id: 103, part: "Extra", name: "Ophang haakjes", mins: 30, who: "Ied", week: 20, deps: [], status: "todo", spent: 0 },
+      { id: 104, part: "Extra", name: "Sorteer bakjes maken", mins: 240, who: "Ied", week: 20, deps: [], status: "todo", spent: 0 },
+      { id: 105, part: "Extra", name: "Onderplaat klep versieren", mins: 120, who: "Ied", week: 20, deps: [], status: "todo", spent: 0 },
+      { id: 106, part: "Extra", name: "Magneet sluiting verwerken in klep en front", mins: 60, who: "Ied", week: 20, deps: [], status: "todo", spent: 0 }
     ];
 
     const INITIAL_WEEKS = Array.from({ length: 20 }, (_, i) => ({
@@ -734,7 +771,7 @@
       note: ""
     }));
 
-    const STORAGE_KEY = "repro_meubel_planning_v4_zero";
+    const STORAGE_KEY = "repro_meubel_planning_v5_weeks";
     let state = loadState();
     let currentTab = "all";
     let pendingBlockedTaskId = null;
@@ -776,6 +813,7 @@
         localStorage.removeItem("repro_meubel_planning_v1");
         localStorage.removeItem("repro_meubel_planning_v2");
         localStorage.removeItem("repro_meubel_planning_v3");
+        localStorage.removeItem("repro_meubel_planning_v4_zero");
       } catch (e) {}
       saveState();
       render();
@@ -821,6 +859,14 @@
       document.getElementById("weeksView").classList.toggle("hidden", tab !== "weeks");
       document.getElementById("adminView").classList.toggle("hidden", tab !== "admin");
       render();
+    }
+
+    function populateWeekFilter() {
+      const sel = document.getElementById("weekFilter");
+      const current = sel.value;
+      sel.innerHTML = `<option value="">Alle weken</option>` +
+        Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">Week ${i + 1}</option>`).join("");
+      sel.value = current;
     }
 
     function parseDeps(str) {
@@ -938,13 +984,14 @@
       const name = document.getElementById("newName").value.trim();
       const mins = Math.max(0, parseInt(document.getElementById("newMins").value, 10) || 0);
       const who = document.getElementById("newWho").value;
+      const week = Math.min(20, Math.max(1, parseInt(document.getElementById("newWeek").value, 10) || 1));
       const deps = parseDeps(document.getElementById("newDeps").value);
       if (!name) {
         alert("Vul een taaknaam in.");
         return;
       }
       const maxId = state.tasks.reduce((m, t) => Math.max(m, t.id), 0);
-      state.tasks.push({ id: maxId + 1, part, name, mins, who, deps, status: "todo", spent: 0 });
+      state.tasks.push({ id: maxId + 1, part, name, mins, who, week, deps, status: "todo", spent: 0 });
       document.getElementById("newName").value = "";
       document.getElementById("newDeps").value = "";
       saveState();
@@ -955,6 +1002,7 @@
       const t = state.tasks.find(x => x.id === id);
       if (!t) return;
       if (field === "mins") t.mins = Math.max(0, parseInt(val, 10) || 0);
+      else if (field === "week") t.week = Math.min(20, Math.max(1, parseInt(val, 10) || 1));
       else if (field === "deps") t.deps = parseDeps(val);
       else t[field] = val;
       saveState();
@@ -1053,10 +1101,12 @@
     function renderTasks() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const part = document.getElementById("partFilter").value;
+      const weekF = document.getElementById("weekFilter").value;
       const status = document.getElementById("statusFilter").value;
 
       const filtered = getVisibleTasks().filter(t => {
         if (part && t.part !== part) return false;
+        if (weekF && String(t.week) !== weekF) return false;
         if (q && !t.name.toLowerCase().includes(q) && !String(t.id).includes(q)) return false;
         const blocked = isBlocked(t);
         if (status === "todo" && t.status !== "todo") return false;
@@ -1090,6 +1140,7 @@
               <div class="title">#${t.id} ${t.name}</div>
               <div class="cell-submeta">
                 <span class="mini-planned">${t.mins}m</span>
+                <span class="badge wk">W${t.week}</span>
                 <span class="badge ${whoClass[t.who] || ""}">${shortWhoLabel(t.who)}</span>
                 ${depBadge}
               </div>
@@ -1109,17 +1160,43 @@
     }
 
     function renderWeeks() {
-      document.getElementById("weekGrid").innerHTML = state.weeks.map(w => `
-        <div class="week-card">
-          <h3>
-            <span>Week ${w.week}</span>
-            <label style="font-size:0.8rem;font-weight:500;">
-              Min: <input type="number" step="5" min="0" value="${w.mins || 0}" onchange="updateWeek(${w.week}, 'mins', this.value)" />
-            </label>
-          </h3>
-          <textarea placeholder="Wat is er deze week gedaan?" onchange="updateWeek(${w.week}, 'note', this.value)">${w.note || ""}</textarea>
-        </div>
-      `).join("");
+      const whoClass = { An: "an", Mi: "mi", Ied: "ied" };
+      const statusShort = { todo: "Open", doing: "Bezig", done: "Klaar" };
+
+      document.getElementById("weekGrid").innerHTML = state.weeks.map(w => {
+        const wTasks = state.tasks.filter(t => t.week === w.week);
+        const plannedMins = wTasks.reduce((s, t) => s + t.mins, 0);
+        const doneCount = wTasks.filter(t => t.status === "done").length;
+
+        const tasksHtml = wTasks.length
+          ? wTasks.map(t => `
+              <div class="week-task-item ${t.status}">
+                <div class="week-task-left">
+                  <span class="badge ${whoClass[t.who] || ""}">${shortWhoLabel(t.who)}</span>
+                  <span class="week-task-title" title="#${t.id} ${t.name}">#${t.id} ${t.name}</span>
+                </div>
+                <button type="button" class="week-task-btn status-${t.status}" onclick="cycleStatus(${t.id})">${statusShort[t.status]}</button>
+              </div>
+            `).join("")
+          : `<div style="font-size:0.75rem;color:#9ca3af;">Geen taken gepland in week ${w.week}.</div>`;
+
+        return `
+          <div class="week-card">
+            <h3>
+              <span>Week ${w.week}</span>
+              <label style="font-size:0.78rem;font-weight:500;">
+                Min: <input type="number" step="5" min="0" value="${w.mins || 0}" onchange="updateWeek(${w.week}, 'mins', this.value)" />
+              </label>
+            </h3>
+            <div class="week-meta">
+              <span>${doneCount}/${wTasks.length} klaar</span>
+              <span>Gepland: ${plannedMins} min</span>
+            </div>
+            <div class="week-tasks-list">${tasksHtml}</div>
+            <textarea placeholder="Notitie week ${w.week}..." onchange="updateWeek(${w.week}, 'note', this.value)">${w.note || ""}</textarea>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderAdmin() {
@@ -1151,6 +1228,7 @@
               <option value="Ied" ${t.who === "Ied" ? "selected" : ""}>${state.names.Ied}</option>
             </select>
           </td>
+          <td><input type="number" min="1" max="20" value="${t.week}" onchange="editTaskField(${t.id}, 'week', this.value)" /></td>
           <td><input type="text" value="${t.deps.join(', ')}" placeholder="bijv. 1, 4" onchange="editTaskField(${t.id}, 'deps', this.value)" /></td>
           <td><button type="button" class="danger" onclick="deleteTask(${t.id})">Wis</button></td>
         </tr>
@@ -1158,6 +1236,7 @@
     }
 
     function render() {
+      populateWeekFilter();
       renderTabNames();
       renderStats();
       if (currentTab === "weeks") renderWeeks();

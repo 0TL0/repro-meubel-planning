@@ -3,95 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Repro Meubel Planning - Anna &amp; Miri</title>
+  <title>Repro Meubel Planning — Anna &amp; Miri</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --todo: #e5e7eb;
-      --doing: #fef3c7;
-      --doing-text: #92400e;
-      --done: #d1fae5;
-      --done-text: #065f46;
-      --blocked: #fee2e2;
-      --blocked-text: #991b1b;
+      --bg-top: #000000;
+      --bg-bottom: #0c1f14;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-bg-hover: rgba(255, 255, 255, 0.12);
+      --card-border: #14532d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #16a34a;
+      --primary-hover: #15803d;
+      --todo-bg: rgba(255, 255, 255, 0.12);
+      --todo-text: #e5e7eb;
+      --doing-bg: rgba(245, 158, 11, 0.25);
+      --doing-text: #fde68a;
+      --doing-glow: 0 0 18px rgba(245, 158, 11, 0.45), inset 0 0 10px rgba(245, 158, 11, 0.15);
+      --done-bg: rgba(16, 185, 129, 0.2);
+      --done-text: #a7f3d0;
+      --blocked-bg: rgba(239, 68, 68, 0.22);
+      --blocked-text: #fecaca;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 60px; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 24px; position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .header-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    h1 { font-size: 1.35rem; font-weight: 700; color: #111827; }
+    body {
+      background: linear-gradient(180deg, var(--bg-top) 0%, #050f09 55%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner { max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    h1 { font-size: 1.3rem; font-weight: 700; color: #f0fdf4; letter-spacing: 0.01em; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 12px; border-radius: 6px; font-size: 0.875rem; font-weight: 500; transition: 0.15s; }
-    button:hover { background: #f9fafb; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: 0.15s;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.14); }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     button.primary:hover { background: var(--primary-hover); }
-    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+    button.danger { border-color: #7f1d1d; color: #fecaca; background: rgba(127, 29, 29, 0.25); }
+    button.danger:hover { background: rgba(153, 27, 27, 0.45); }
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 16px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tab { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-weight: 600; }
-    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-    .progress-bar { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; background: #10b981; width: 0%; transition: width 0.25s; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); align-items: center; }
-    .filters input, .filters select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.875rem; }
+    .tab { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--card-border); background: rgba(255, 255, 255, 0.06); font-weight: 600; color: #d1d5db; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 0 12px rgba(22, 163, 74, 0.4); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 1.4rem; font-weight: 700; margin-top: 4px; color: #ffffff; }
+    .progress-bar { height: 8px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: #22c55e; width: 0%; transition: width 0.25s; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      border-radius: 10px;
+      align-items: center;
+    }
+    .filters input, .filters select, .admin-panel input, .admin-panel select, textarea {
+      padding: 7px 10px;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--text);
+    }
     .filters input[type="text"] { flex: 1; min-width: 180px; }
+
+    /* 7-koloms indeling (Foto 3) */
+    .task-grid-header, .task-row {
+      display: grid;
+      grid-template-columns: 82px minmax(200px, 1fr) 110px 140px 115px 150px 145px;
+      gap: 10px;
+      align-items: center;
+    }
+    .task-grid-header {
+      padding: 8px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #86efac;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 8px;
+    }
     .task-list { display: flex; flex-direction: column; gap: 8px; }
-    .task-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    .task-card.blocked { opacity: 0.85; border-left: 4px solid #ef4444; }
-    .task-card.done { border-left: 4px solid #10b981; background: #f9fdfb; }
-    .task-card.doing { border-left: 4px solid #f59e0b; background: #fffdf5; }
-    .task-main { flex: 1; min-width: 240px; }
-    .task-title { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #e5e7eb; color: #374151; }
-    .badge.part { background: #e0e7ff; color: #3730a3; }
-    .badge.an { background: #fce7f3; color: #9d174d; }
-    .badge.mi { background: #dbeafe; color: #1e40af; }
-    .badge.ied { background: #fef3c7; color: #92400e; }
-    .badge.blocked { background: var(--blocked); color: var(--blocked-text); }
-    .badge.ready { background: #dcfce7; color: #166534; }
-    .task-meta { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-    .task-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .status-btn { font-size: 0.8rem; padding: 5px 10px; border-radius: 6px; font-weight: 600; border: none; }
-    .status-todo { background: var(--todo); color: #374151; }
-    .status-doing { background: var(--doing); color: var(--doing-text); }
-    .status-done { background: var(--done); color: var(--done-text); }
-    .time-pill { font-size: 0.8rem; color: #374151; background: #f3f4f6; padding: 4px 8px; border-radius: 6px; }
-    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-    .week-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .week-card h3 { font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
-    .week-card textarea { width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; resize: vertical; font-size: 0.875rem; }
-    .week-card input[type="number"] { width: 90px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; }
+    .task-row {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.15s;
+    }
+    .task-row:hover { background: var(--card-bg-hover); }
+    .task-row.doing {
+      border-color: #f59e0b;
+      box-shadow: var(--doing-glow);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .task-row.done {
+      opacity: 0.65;
+      border-color: #065f46;
+      background: rgba(16, 185, 129, 0.06);
+    }
+    .task-row.blocked {
+      border-left: 4px solid #ef4444;
+    }
+    .cell-part .badge-part {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(22, 163, 74, 0.22);
+      color: #bbf7d0;
+      border: 1px solid #166534;
+    }
+    .cell-name .title { font-weight: 600; font-size: 0.94rem; color: #f9fafb; }
+    .cell-name .meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge.an { background: rgba(244, 114, 182, 0.2); color: #fbcfe8; border: 1px solid rgba(244, 114, 182, 0.35); }
+    .badge.mi { background: rgba(96, 165, 250, 0.2); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.35); }
+    .badge.ied { background: rgba(251, 191, 36, 0.2); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .badge.blocked { background: var(--blocked-bg); color: var(--blocked-text); }
+    .badge.ready { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+    .cell-deps { font-size: 0.8rem; color: #d1d5db; }
+    .cell-time { font-size: 0.85rem; font-weight: 600; color: #f3f4f6; background: rgba(0, 0, 0, 0.35); padding: 4px 8px; border-radius: 6px; text-align: center; }
+    .cell-time-edit { display: flex; gap: 4px; flex-wrap: wrap; }
+    .cell-time-edit button { padding: 4px 7px; font-size: 0.76rem; }
+    .status-btn { width: 100%; font-size: 0.78rem; padding: 6px 8px; border-radius: 6px; font-weight: 700; border: 1px solid transparent; }
+    .status-todo { background: var(--todo-bg); color: var(--todo-text); }
+    .status-doing { background: var(--doing-bg); color: var(--doing-text); border-color: #f59e0b; }
+    .status-done { background: var(--done-bg); color: var(--done-text); border-color: #10b981; }
+
+    /* Weekoverzicht */
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .week-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .week-card h3 { font-size: 1rem; display: flex; justify-content: space-between; align-items: center; color: #dcfce7; }
+    .week-card textarea { width: 100%; min-height: 75px; resize: vertical; }
+    .week-card input[type="number"] { width: 85px; }
+
+    /* Admin-paneel */
+    .admin-panel { display: flex; flex-direction: column; gap: 16px; }
+    .admin-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; }
+    .admin-box h2 { font-size: 1.05rem; margin-bottom: 12px; color: #86efac; }
+    .admin-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+    .admin-table th, .admin-table td { border-bottom: 1px solid rgba(20, 83, 45, 0.5); padding: 8px 6px; text-align: left; vertical-align: middle; }
+    .admin-table th { color: #86efac; font-size: 0.75rem; text-transform: uppercase; }
+    .admin-table input, .admin-table select { width: 100%; padding: 4px 6px; font-size: 0.8rem; }
     .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .task-grid-header { display: none; }
+      .task-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .cell-name { grid-column: 1 / -1; }
+      .cell-status { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <h1>Repro Meubel Planning — Anna &amp; Miri</h1>
+      <h1>Repro Meubel Planning</h1>
       <div class="actions">
         <button onclick="exportData()">Exporteer JSON</button>
         <button onclick="document.getElementById('importFile').click()">Importeer JSON</button>
         <input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)" />
-        <button onclick="resetData()">Reset</button>
+        <button class="danger" onclick="resetData()">Reset</button>
       </div>
     </div>
   </header>
 
   <div class="container">
-    <div class="tabs">
-      <button class="tab active" data-tab="all" onclick="setTab('all')">Alle projecten</button>
-      <button class="tab" data-tab="An" onclick="setTab('An')">Anna's Repro Meubel</button>
-      <button class="tab" data-tab="Mi" onclick="setTab('Mi')">Mijn Repro Meubel (Miri)</button>
+    <div class="tabs" id="tabsBar">
+      <button class="tab active" data-tab="all" onclick="setTab('all')">Alle taken</button>
+      <button class="tab" data-tab="An" onclick="setTab('An')" id="tabAn">Anna</button>
+      <button class="tab" data-tab="Mi" onclick="setTab('Mi')" id="tabMi">Miri</button>
       <button class="tab" data-tab="weeks" onclick="setTab('weeks')">Weekoverzicht (1–20)</button>
+      <button class="tab" data-tab="admin" onclick="setTab('admin')">Admin</button>
     </div>
 
     <div class="stats" id="statsBar"></div>
@@ -110,12 +240,22 @@
         </select>
         <select id="statusFilter" onchange="render()">
           <option value="">Alle statussen</option>
-          <option value="todo">Nog niet begonnen</option>
           <option value="doing">Mee bezig</option>
-          <option value="done">Klaar</option>
+          <option value="todo">Nog niet begonnen</option>
           <option value="ready">Klaar om te starten</option>
           <option value="blocked">Geblokkeerd</option>
+          <option value="done">Klaar</option>
         </select>
+      </div>
+
+      <div class="task-grid-header">
+        <div>Onderdeel</div>
+        <div>Taaknaam</div>
+        <div>Wie doet het</div>
+        <div>Afhankelijk van</div>
+        <div>Bestede tijd</div>
+        <div>Tijdverandering</div>
+        <div>Status</div>
       </div>
       <div class="task-list" id="taskList"></div>
     </div>
@@ -123,9 +263,89 @@
     <div id="weeksView" class="hidden">
       <div class="week-grid" id="weekGrid"></div>
     </div>
+
+    <div id="adminView" class="hidden admin-panel">
+      <div class="admin-box">
+        <h2>Namen aanpassen</h2>
+        <div class="admin-form-grid">
+          <div class="field">
+            <label for="nameAn">Naam voor "An"</label>
+            <input type="text" id="nameAn" onchange="updateNames()" />
+          </div>
+          <div class="field">
+            <label for="nameMi">Naam voor "Mi"</label>
+            <input type="text" id="nameMi" onchange="updateNames()" />
+          </div>
+          <div class="field">
+            <label for="nameIed">Naam voor "Ied"</label>
+            <input type="text" id="nameIed" onchange="updateNames()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-box">
+        <h2>Nieuwe taak toevoegen</h2>
+        <div class="admin-form-grid">
+          <div class="field">
+            <label for="newPart">Onderdeel</label>
+            <select id="newPart">
+              <option value="Pre">Pre</option>
+              <option value="Bak">Bak</option>
+              <option value="Klep">Klep</option>
+              <option value="Down">Down</option>
+              <option value="Plint">Plint</option>
+              <option value="Extra">Extra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newName">Taaknaam</label>
+            <input type="text" id="newName" placeholder="Bijv. Extra controle" />
+          </div>
+          <div class="field">
+            <label for="newMins">Geplande minuten</label>
+            <input type="number" id="newMins" min="0" value="30" />
+          </div>
+          <div class="field">
+            <label for="newWho">Wie doet het</label>
+            <select id="newWho">
+              <option value="An">An</option>
+              <option value="Mi">Mi</option>
+              <option value="Ied">Ied</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newDeps">Afhankelijk van (nrs, komma)</label>
+            <input type="text" id="newDeps" placeholder="Bijv. 1, 4" />
+          </div>
+          <div>
+            <button class="primary" onclick="addTask()">+ Taak toevoegen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-box" style="overflow-x:auto;">
+        <h2>Alle taken beheren (afhankelijkheden &amp; wie wat doet)</h2>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Onderdeel</th>
+              <th>Taaknaam</th>
+              <th>Gepland (min)</th>
+              <th>Wie</th>
+              <th>Afhankelijk van (nrs)</th>
+              <th>Actie</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
+    const INITIAL_NAMES = { An: "Anna", Mi: "Miri", Ied: "Iedereen" };
+
     const INITIAL_TASKS = [
       // Pre
       { id: 1, part: "Pre", name: "Werkteking lezen", mins: 15, who: "Ied", deps: [], status: "done", spent: 15 },
@@ -243,20 +463,31 @@
 
     const INITIAL_WEEKS = Array.from({ length: 20 }, (_, i) => ({
       week: i + 1,
-      hours: 0,
+      mins: 0,
       note: ""
     }));
 
-    const STORAGE_KEY = "repro_meubel_planning_v1";
+    const STORAGE_KEY = "repro_meubel_planning_v2";
     let state = loadState();
     let currentTab = "all";
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.names) parsed.names = { ...INITIAL_NAMES };
+          if (parsed.weeks && parsed.weeks.length && parsed.weeks[0].mins === undefined) {
+            parsed.weeks = parsed.weeks.map(w => ({ week: w.week, mins: Math.round((w.hours || 0) * 60), note: w.note || "" }));
+          }
+          return parsed;
+        }
       } catch (e) {}
-      return { tasks: INITIAL_TASKS, weeks: INITIAL_WEEKS };
+      return {
+        names: { ...INITIAL_NAMES },
+        tasks: JSON.parse(JSON.stringify(INITIAL_TASKS)),
+        weeks: JSON.parse(JSON.stringify(INITIAL_WEEKS))
+      };
     }
 
     function saveState() {
@@ -264,8 +495,12 @@
     }
 
     function resetData() {
-      if (!confirm("Weet je zeker dat je alle voortgang en notities wilt resetten?")) return;
-      state = { tasks: JSON.parse(JSON.stringify(INITIAL_TASKS)), weeks: JSON.parse(JSON.stringify(INITIAL_WEEKS)) };
+      if (!confirm("Weet je zeker dat je alle voortgang, minuten en notities wilt resetten?")) return;
+      state = {
+        names: { ...INITIAL_NAMES },
+        tasks: JSON.parse(JSON.stringify(INITIAL_TASKS)),
+        weeks: JSON.parse(JSON.stringify(INITIAL_WEEKS))
+      };
       saveState();
       render();
     }
@@ -286,6 +521,7 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed.tasks && parsed.weeks) {
+            if (!parsed.names) parsed.names = { ...INITIAL_NAMES };
             state = parsed;
             saveState();
             render();
@@ -305,9 +541,17 @@
       document.querySelectorAll(".tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
       });
-      document.getElementById("tasksView").classList.toggle("hidden", tab === "weeks");
+      document.getElementById("tasksView").classList.toggle("hidden", tab === "weeks" || tab === "admin");
       document.getElementById("weeksView").classList.toggle("hidden", tab !== "weeks");
+      document.getElementById("adminView").classList.toggle("hidden", tab !== "admin");
       render();
+    }
+
+    function parseDeps(str) {
+      return String(str || "")
+        .split(",")
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n));
     }
 
     function isBlocked(task) {
@@ -333,10 +577,14 @@
       render();
     }
 
-    function addTime(id, mins) {
+    function addTime(id, deltaMins) {
       const t = state.tasks.find(x => x.id === id);
       if (!t) return;
-      t.spent = Math.max(0, (t.spent || 0) + mins);
+      t.spent = Math.max(0, (t.spent || 0) + deltaMins);
+      // Zodra er tijd wordt gelogd op een taak die nog niet begonnen is -> automatisch op "Mee bezig"
+      if (deltaMins > 0 && t.status === "todo") {
+        t.status = "doing";
+      }
       saveState();
       render();
     }
@@ -344,9 +592,55 @@
     function updateWeek(weekNum, field, val) {
       const w = state.weeks.find(x => x.week === weekNum);
       if (!w) return;
-      w[field] = field === "hours" ? parseFloat(val) || 0 : val;
+      w[field] = field === "mins" ? Math.max(0, parseInt(val, 10) || 0) : val;
       saveState();
       renderStats();
+    }
+
+    function updateNames() {
+      state.names.An = document.getElementById("nameAn").value.trim() || "Anna";
+      state.names.Mi = document.getElementById("nameMi").value.trim() || "Miri";
+      state.names.Ied = document.getElementById("nameIed").value.trim() || "Iedereen";
+      saveState();
+      render();
+    }
+
+    function addTask() {
+      const part = document.getElementById("newPart").value;
+      const name = document.getElementById("newName").value.trim();
+      const mins = Math.max(0, parseInt(document.getElementById("newMins").value, 10) || 0);
+      const who = document.getElementById("newWho").value;
+      const deps = parseDeps(document.getElementById("newDeps").value);
+      if (!name) {
+        alert("Vul een taaknaam in.");
+        return;
+      }
+      const maxId = state.tasks.reduce((m, t) => Math.max(m, t.id), 0);
+      state.tasks.push({ id: maxId + 1, part, name, mins, who, deps, status: "todo", spent: 0 });
+      document.getElementById("newName").value = "";
+      document.getElementById("newDeps").value = "";
+      saveState();
+      render();
+    }
+
+    function editTaskField(id, field, val) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      if (field === "mins") t.mins = Math.max(0, parseInt(val, 10) || 0);
+      else if (field === "deps") t.deps = parseDeps(val);
+      else t[field] = val;
+      saveState();
+      renderStats();
+    }
+
+    function deleteTask(id) {
+      if (!confirm(`Taak #${id} verwijderen?`)) return;
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      state.tasks.forEach(t => {
+        t.deps = t.deps.filter(d => d !== id);
+      });
+      saveState();
+      render();
     }
 
     function getVisibleTasks() {
@@ -356,6 +650,11 @@
       return list;
     }
 
+    function renderTabNames() {
+      document.getElementById("tabAn").textContent = state.names.An;
+      document.getElementById("tabMi").textContent = state.names.Mi;
+    }
+
     function renderStats() {
       const list = getVisibleTasks();
       const total = list.length;
@@ -363,7 +662,7 @@
       const doing = list.filter(t => t.status === "doing").length;
       const totalMins = list.reduce((s, t) => s + t.mins, 0);
       const spentMins = list.reduce((s, t) => s + (t.spent || 0), 0);
-      const weekHours = state.weeks.reduce((s, w) => s + (w.hours || 0), 0);
+      const weekMins = state.weeks.reduce((s, w) => s + (w.mins || 0), 0);
       const pct = total ? Math.round((done / total) * 100) : 0;
 
       document.getElementById("statsBar").innerHTML = `
@@ -377,12 +676,12 @@
           <div class="stat-value">${doing}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Taaktijd (gelogd / totaal)</div>
-          <div class="stat-value">${(spentMins / 60).toFixed(1)}u / ${(totalMins / 60).toFixed(1)}u</div>
+          <div class="stat-label">Taaktijd (gelogd / gepland)</div>
+          <div class="stat-value">${spentMins} / ${totalMins} min</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Uren in weekoverzicht</div>
-          <div class="stat-value">${weekHours.toFixed(1)}u</div>
+          <div class="stat-label">Minuten in weekoverzicht</div>
+          <div class="stat-value">${weekMins} min</div>
         </div>
       `;
     }
@@ -404,36 +703,44 @@
         return true;
       });
 
+      // Sorteren: "doing" bovenaan, "todo" in het midden, "done" helemaal onderaan
+      const rank = { doing: 0, todo: 1, done: 2 };
+      filtered.sort((a, b) => (rank[a.status] - rank[b.status]) || (a.id - b.id));
+
       const statusLabels = { todo: "Nog niet begonnen", doing: "Mee bezig", done: "Klaar" };
       const whoClass = { An: "an", Mi: "mi", Ied: "ied" };
 
       document.getElementById("taskList").innerHTML = filtered.map(t => {
         const missing = missingDeps(t);
         const blocked = t.status !== "done" && missing.length > 0;
-        const cardClass = t.status === "done" ? "done" : t.status === "doing" ? "doing" : blocked ? "blocked" : "";
+        const rowClass = t.status === "doing" ? "doing" : t.status === "done" ? "done" : blocked ? "blocked" : "";
+        const depHtml = t.deps.length
+          ? (blocked
+              ? `<span class="badge blocked">Wacht op: #${missing.join(", #")}</span>`
+              : `<span class="badge ready">Voldaan (#${t.deps.join(", #")})</span>`)
+          : `<span style="color:var(--muted);font-size:0.78rem;">Geen</span>`;
+
         return `
-          <div class="task-card ${cardClass}">
-            <div class="task-main">
-              <div class="task-title">
-                <span>#${t.id} ${t.name}</span>
-                <span class="badge part">${t.part}</span>
-                <span class="badge ${whoClass[t.who] || ""}">${t.who}</span>
-                ${blocked ? `<span class="badge blocked">Wacht op: #${missing.join(", #")}</span>` : (t.status === "todo" ? `<span class="badge ready">Klaar om te starten</span>` : "")}
-              </div>
-              <div class="task-meta">
-                Gepland: ${t.mins} min (${(t.mins / 60).toFixed(2)}u)
-                ${t.deps.length ? ` · Vereist eerst: #${t.deps.join(", #")}` : ""}
-              </div>
+          <div class="task-row ${rowClass}">
+            <div class="cell-part"><span class="badge-part">${t.part}</span></div>
+            <div class="cell-name">
+              <div class="title">#${t.id} ${t.name}</div>
+              <div class="meta">Gepland: ${t.mins} min</div>
             </div>
-            <div class="task-controls">
-              <span class="time-pill">Gelogd: ${((t.spent || 0) / 60).toFixed(1)}u</span>
-              <button onclick="addTime(${t.id}, 30)">+0.5u</button>
-              <button onclick="addTime(${t.id}, -30)">-0.5u</button>
+            <div><span class="badge ${whoClass[t.who] || ""}">${state.names[t.who] || t.who}</span></div>
+            <div class="cell-deps">${depHtml}</div>
+            <div class="cell-time">${t.spent || 0} min</div>
+            <div class="cell-time-edit">
+              <button onclick="addTime(${t.id}, 15)">+15m</button>
+              <button onclick="addTime(${t.id}, 30)">+30m</button>
+              <button onclick="addTime(${t.id}, -15)">-15m</button>
+            </div>
+            <div class="cell-status">
               <button class="status-btn status-${t.status}" onclick="cycleStatus(${t.id})">${statusLabels[t.status]}</button>
             </div>
           </div>
         `;
-      }).join("") || "<p style='color:#6b7280;padding:12px;'>Geen taken gevonden met deze filters.</p>";
+      }).join("") || "<p style='color:#9ca3af;padding:14px;'>Geen taken gevonden met deze filters.</p>";
     }
 
     function renderWeeks() {
@@ -442,17 +749,54 @@
           <h3>
             <span>Week ${w.week}</span>
             <label style="font-size:0.8rem;font-weight:500;">
-              Uren: <input type="number" step="0.5" min="0" value="${w.hours}" onchange="updateWeek(${w.week}, 'hours', this.value)" />
+              Min: <input type="number" step="5" min="0" value="${w.mins || 0}" onchange="updateWeek(${w.week}, 'mins', this.value)" />
             </label>
           </h3>
-          <textarea placeholder="Wat is er deze week gedaan?" onchange="updateWeek(${w.week}, 'note', this.value)">${w.note}</textarea>
+          <textarea placeholder="Wat is er deze week gedaan?" onchange="updateWeek(${w.week}, 'note', this.value)">${w.note || ""}</textarea>
         </div>
       `).join("");
     }
 
+    function renderAdmin() {
+      document.getElementById("nameAn").value = state.names.An;
+      document.getElementById("nameMi").value = state.names.Mi;
+      document.getElementById("nameIed").value = state.names.Ied;
+
+      const whoSelect = document.getElementById("newWho");
+      whoSelect.innerHTML = `
+        <option value="An">${state.names.An}</option>
+        <option value="Mi">${state.names.Mi}</option>
+        <option value="Ied">${state.names.Ied}</option>
+      `;
+
+      document.getElementById("adminTableBody").innerHTML = state.tasks.map(t => `
+        <tr>
+          <td>#${t.id}</td>
+          <td>
+            <select onchange="editTaskField(${t.id}, 'part', this.value)">
+              ${["Pre", "Bak", "Klep", "Down", "Plint", "Extra"].map(p => `<option value="${p}" ${t.part === p ? "selected" : ""}>${p}</option>`).join("")}
+            </select>
+          </td>
+          <td><input type="text" value="${t.name.replace(/"/g, '&quot;')}" onchange="editTaskField(${t.id}, 'name', this.value)" /></td>
+          <td><input type="number" min="0" value="${t.mins}" onchange="editTaskField(${t.id}, 'mins', this.value)" /></td>
+          <td>
+            <select onchange="editTaskField(${t.id}, 'who', this.value)">
+              <option value="An" ${t.who === "An" ? "selected" : ""}>${state.names.An}</option>
+              <option value="Mi" ${t.who === "Mi" ? "selected" : ""}>${state.names.Mi}</option>
+              <option value="Ied" ${t.who === "Ied" ? "selected" : ""}>${state.names.Ied}</option>
+            </select>
+          </td>
+          <td><input type="text" value="${t.deps.join(', ')}" placeholder="bijv. 1, 4" onchange="editTaskField(${t.id}, 'deps', this.value)" /></td>
+          <td><button class="danger" onclick="deleteTask(${t.id})">Wis</button></td>
+        </tr>
+      `).join("");
+    }
+
     function render() {
+      renderTabNames();
       renderStats();
       if (currentTab === "weeks") renderWeeks();
+      else if (currentTab === "admin") renderAdmin();
       else renderTasks();
     }
 

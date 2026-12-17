@@ -3,22 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Repro Meubel Planning — Anna &amp; Miri</title>
+  <title>Repro Meubel Planning — Anna &amp; Mirianna</title>
   <style>
     :root {
       --bg-top: #000000;
       --bg-mid: #051109;
       --bg-bottom: #0d2416;
       --glass-bg: rgba(255, 255, 255, 0.09);
-      --glass-bg-strong: rgba(255, 255, 255, 0.13);
-      --glass-hover: rgba(255, 255, 255, 0.16);
-      --glass-border: rgba(34, 197, 94, 0.34);
-      --glass-border-dark: #14532d;
-      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.45);
+      --glass-bg-strong: rgba(255, 255, 255, 0.14);
+      --glass-hover: rgba(255, 255, 255, 0.17);
+      --glass-border: rgba(34, 197, 94, 0.35);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 24px rgba(0, 0, 0, 0.45);
       --text: #f3f4f6;
       --muted: #9ca3af;
-      --primary: #16a34a;
-      --primary-hover: #15803d;
       --todo-bg: rgba(255, 255, 255, 0.12);
       --todo-text: #e5e7eb;
       --doing-bg: rgba(245, 158, 11, 0.26);
@@ -39,12 +36,11 @@
         linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
       background-attachment: fixed;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.4;
       padding-bottom: 70px;
       min-height: 100vh;
     }
 
-    /* Bovenste balk met groene lijn + voortgangsbalk */
     header {
       background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(14px) saturate(140%);
@@ -154,7 +150,6 @@
 
     .container { max-width: 1340px; margin: 18px auto 0 auto; padding: 0 16px; }
 
-    /* Tabjes + groene scheidingslijn eronder */
     .tabs {
       display: flex;
       gap: 8px;
@@ -183,7 +178,6 @@
       box-shadow: 0 0 14px rgba(34, 197, 94, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
-    /* Glas-kaarten voor statistieken */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .stat-card {
       background: var(--glass-bg);
@@ -243,63 +237,37 @@
     }
     .filters input[type="text"] { flex: 1; min-width: 180px; }
 
-    /* Compacte afstand tussen Onderdeel - Taaknaam - Wie - Afhankelijk */
-    .task-row {
-      display: grid;
-      grid-template-columns: 76px minmax(180px, auto) auto 1fr 96px 142px 142px;
-      gap: 8px;
-      align-items: center;
-    }
-    .cell-info-stack {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .task-grid-header {
-      padding: 7px 12px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #86efac;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(74, 222, 128, 0.25);
-      border-radius: 9px;
-      margin-bottom: 8px;
-    }
     .task-list { display: flex; flex-direction: column; gap: 7px; }
 
-    /* Doorzichtig wit glas met donkergroene outline */
+    /* Compacte taakrij met details klein onder de taaknaam */
     .task-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 92px 136px 136px;
+      gap: 8px;
+      align-items: center;
       background: rgba(255, 255, 255, 0.11);
       backdrop-filter: blur(12px) saturate(145%);
       -webkit-backdrop-filter: blur(12px) saturate(145%);
       border: 1.5px solid #14532d;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 16px rgba(0, 0, 0, 0.35);
       border-radius: 11px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       transition: transform 0.15s, box-shadow 0.2s, background 0.15s;
     }
     .task-row:hover {
       background: rgba(255, 255, 255, 0.17);
       border-color: #166534;
     }
-
-    /* Actieve taak: gele/oranje glow + bovenaan */
     .task-row.doing {
       border-color: #f59e0b;
       box-shadow: var(--doing-glow);
       background: rgba(255, 248, 225, 0.18);
     }
-
-    /* Klaar: onderaan */
     .task-row.done {
       opacity: 0.65;
       border-color: #14532d;
       background: rgba(255, 255, 255, 0.05);
     }
-
     .task-row.blocked {
       border-left: 4px solid #ef4444;
     }
@@ -307,8 +275,8 @@
     .cell-part .badge-part {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 0.73rem;
+      justify-content: center;
+      font-size: 0.72rem;
       font-weight: 700;
       padding: 3px 7px;
       border-radius: 7px;
@@ -317,28 +285,43 @@
       border: 1px solid rgba(74, 222, 128, 0.45);
     }
 
-    .cell-name .title { font-weight: 600; font-size: 0.92rem; color: #ffffff; }
-    .cell-name .meta { font-size: 0.75rem; color: #cbd5e1; margin-top: 1px; }
+    .cell-name .title { font-weight: 600; font-size: 0.91rem; color: #ffffff; }
+    .cell-submeta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 0.71rem;
+      color: #cbd5e1;
+    }
+    .mini-planned {
+      color: #cbd5e1;
+      font-size: 0.71rem;
+      white-space: nowrap;
+    }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 0.71rem;
-      font-weight: 600;
-      padding: 2px 7px;
+      gap: 3px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 1px 6px;
       border-radius: 999px;
       white-space: nowrap;
     }
-    .badge.an { background: rgba(244, 114, 182, 0.22); color: #fbcfe8; border: 1px solid rgba(244, 114, 182, 0.4); }
-    .badge.mi { background: rgba(96, 165, 250, 0.22); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.4); }
-    .badge.ied { background: rgba(251, 191, 36, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
-    .badge.blocked { background: var(--blocked-bg); color: var(--blocked-text); border: 1px solid rgba(248, 113, 113, 0.4); }
-    .badge.ready { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.4); }
+    /* Anna = blauw, Mirianna = oranje, Iedereen = paars */
+    .badge.an { background: rgba(59, 130, 246, 0.26); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.55); }
+    .badge.mi { background: rgba(249, 115, 22, 0.26); color: #fed7aa; border: 1px solid rgba(251, 146, 60, 0.55); }
+    .badge.ied { background: rgba(168, 85, 247, 0.26); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.55); }
 
-    .cell-deps { font-size: 0.78rem; color: #e5e7eb; }
+    .badge.blocked { background: var(--blocked-bg); color: var(--blocked-text); border: 1px solid rgba(248, 113, 113, 0.45); }
+    .badge.ready { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .badge.none-dep { background: rgba(255, 255, 255, 0.06); color: #9ca3af; border: 1px solid rgba(255, 255, 255, 0.14); }
+
     .cell-time {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #f0fdf4;
       background: rgba(255, 255, 255, 0.1);
@@ -348,13 +331,12 @@
       text-align: center;
     }
     .cell-time-edit { display: flex; gap: 4px; flex-wrap: wrap; }
-    .cell-time-edit button { padding: 4px 6px; font-size: 0.74rem; }
-    .status-btn { width: 100%; font-size: 0.76rem; padding: 6px 8px; border-radius: 7px; font-weight: 700; border: 1px solid transparent; }
+    .cell-time-edit button { padding: 4px 6px; font-size: 0.73rem; }
+    .status-btn { width: 100%; font-size: 0.75rem; padding: 6px 8px; border-radius: 7px; font-weight: 700; border: 1px solid transparent; }
     .status-todo { background: var(--todo-bg); color: var(--todo-text); border-color: rgba(255, 255, 255, 0.22); }
     .status-doing { background: var(--doing-bg); color: var(--doing-text); border-color: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.35); }
     .status-done { background: var(--done-bg); color: var(--done-text); border-color: #10b981; }
 
-    /* Weekoverzicht */
     .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
     .week-card {
       background: var(--glass-bg);
@@ -372,7 +354,6 @@
     .week-card textarea { width: 100%; min-height: 75px; resize: vertical; }
     .week-card input[type="number"] { width: 82px; }
 
-    /* Admin-paneel */
     .admin-panel { display: flex; flex-direction: column; gap: 16px; }
     .admin-box {
       background: var(--glass-bg);
@@ -392,7 +373,6 @@
     .admin-table input, .admin-table select { width: 100%; padding: 4px 6px; font-size: 0.8rem; }
     .hidden { display: none !important; }
 
-    /* Glas-modal voor geblokkeerde taken */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -407,7 +387,7 @@
     .modal-card {
       width: 100%;
       max-width: 460px;
-      background: rgba(12, 31, 19, 0.9);
+      background: rgba(12, 31, 19, 0.92);
       backdrop-filter: blur(16px);
       border: 1.5px solid #22c55e;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -431,14 +411,15 @@
     }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
-    @media (max-width: 980px) {
-      .task-grid-header { display: none; }
+    @media (max-width: 860px) {
       .task-row {
-        grid-template-columns: 1fr 1fr;
-        gap: 7px;
+        grid-template-columns: 64px 1fr 1fr;
+        gap: 6px;
       }
-      .cell-name { grid-column: 1 / -1; }
-      .cell-status { grid-column: 1 / -1; }
+      .cell-name { grid-column: 2 / -1; }
+      .cell-time { grid-column: 1 / 2; }
+      .cell-time-edit { grid-column: 2 / 3; }
+      .cell-status { grid-column: 3 / 4; }
     }
   </style>
 </head>
@@ -456,14 +437,13 @@
         <span>Repro Meubel Planning</span>
       </div>
       <div class="actions">
-        <button onclick="exportData()">Exporteer JSON</button>
-        <button onclick="document.getElementById('importFile').click()">Importeer JSON</button>
+        <button type="button" onclick="exportData()">Exporteer JSON</button>
+        <button type="button" onclick="document.getElementById('importFile').click()">Importeer JSON</button>
         <input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)" />
         <button type="button" class="danger" onclick="resetData()">Reset</button>
       </div>
     </div>
 
-    <!-- Voortgangsbalk onder tekst Repro Meubel op de groene lijn -->
     <div class="header-progress-wrap">
       <span class="header-progress-label" id="headerProgressLabel">Voortgang: 0%</span>
       <div class="header-progress-track">
@@ -479,7 +459,7 @@
         <span>Alle taken</span>
       </button>
       <button type="button" class="tab" data-tab="An" onclick="setTab('An')" id="tabAn">Anna</button>
-      <button type="button" class="tab" data-tab="Mi" onclick="setTab('Mi')" id="tabMi">Miri</button>
+      <button type="button" class="tab" data-tab="Mi" onclick="setTab('Mi')" id="tabMi">Mirianna</button>
       <button type="button" class="tab" data-tab="weeks" onclick="setTab('weeks')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span>Weekoverzicht (1–20)</span>
@@ -513,7 +493,6 @@
           <option value="done">Klaar</option>
         </select>
       </div>
-
 
       <div class="task-list" id="taskList"></div>
     </div>
@@ -567,7 +546,7 @@
           </div>
           <div class="field">
             <label for="newMins">Geplande minuten</label>
-            <input type="number" id="newMins" min="0" value="30" />
+            <input type="number" id="newMins" min="0" value="0" />
           </div>
           <div class="field">
             <label for="newWho">Wie doet het</label>
@@ -630,21 +609,23 @@
   </div>
 
   <script>
-    const INITIAL_NAMES = { An: "Anna", Mi: "Miri", Ied: "Iedereen" };
+    const INITIAL_NAMES = { An: "Anna", Mi: "Mirianna", Ied: "Iedereen" };
+    const SHORT_NAMES = { An: "An", Mi: "Mi", Ied: "Ied" };
 
+    // Alles begint op 0 (status: "todo", spent: 0)
     const INITIAL_TASKS = [
       // Pre
-      { id: 1, part: "Pre", name: "Werkteking lezen", mins: 15, who: "Ied", deps: [], status: "done", spent: 15 },
+      { id: 1, part: "Pre", name: "Werkteking lezen", mins: 15, who: "Ied", deps: [], status: "todo", spent: 0 },
       { id: 2, part: "Pre", name: "Hout staat maken", mins: 30, who: "An", deps: [1], status: "todo", spent: 0 },
-      { id: 3, part: "Pre", name: "Planning maken", mins: 120, who: "An", deps: [1], status: "done", spent: 120 },
-      { id: 4, part: "Pre", name: "Zaag plan maken", mins: 30, who: "An", deps: [1], status: "done", spent: 30 },
-      { id: 5, part: "Pre", name: "Tandverbinding uitrekenen", mins: 15, who: "An", deps: [1], status: "done", spent: 15 },
-      { id: 6, part: "Pre", name: "CNC tekening maken voor sier profiel", mins: 75, who: "Mi", deps: [1], status: "done", spent: 75 },
-      { id: 7, part: "Pre", name: "CNC tekening maken voor handgreep", mins: 30, who: "Mi", deps: [1], status: "done", spent: 30 },
-      { id: 8, part: "Pre", name: "CNC tekening maken voor mal plint", mins: 45, who: "Mi", deps: [1], status: "done", spent: 45 },
-      { id: 9, part: "Pre", name: "CNC reserveren voor Sier profiel", mins: 5, who: "Ied", deps: [6], status: "done", spent: 5 },
-      { id: 10, part: "Pre", name: "CNC reserveren voor Handgreep", mins: 5, who: "Ied", deps: [7], status: "done", spent: 5 },
-      { id: 11, part: "Pre", name: "CNC reserveren voor Mal plint", mins: 5, who: "Ied", deps: [8], status: "done", spent: 5 },
+      { id: 3, part: "Pre", name: "Planning maken", mins: 120, who: "An", deps: [1], status: "todo", spent: 0 },
+      { id: 4, part: "Pre", name: "Zaag plan maken", mins: 30, who: "An", deps: [1], status: "todo", spent: 0 },
+      { id: 5, part: "Pre", name: "Tandverbinding uitrekenen", mins: 15, who: "An", deps: [1], status: "todo", spent: 0 },
+      { id: 6, part: "Pre", name: "CNC tekening maken voor sier profiel", mins: 75, who: "Mi", deps: [1], status: "todo", spent: 0 },
+      { id: 7, part: "Pre", name: "CNC tekening maken voor handgreep", mins: 30, who: "Mi", deps: [1], status: "todo", spent: 0 },
+      { id: 8, part: "Pre", name: "CNC tekening maken voor mal plint", mins: 45, who: "Mi", deps: [1], status: "todo", spent: 0 },
+      { id: 9, part: "Pre", name: "CNC reserveren voor Sier profiel", mins: 5, who: "Ied", deps: [6], status: "todo", spent: 0 },
+      { id: 10, part: "Pre", name: "CNC reserveren voor Handgreep", mins: 5, who: "Ied", deps: [7], status: "todo", spent: 0 },
+      { id: 11, part: "Pre", name: "CNC reserveren voor Mal plint", mins: 5, who: "Ied", deps: [8], status: "todo", spent: 0 },
       { id: 12, part: "Pre", name: "Lamellos inkopen", mins: 15, who: "An", deps: [1], status: "todo", spent: 0 },
       { id: 13, part: "Pre", name: "Clamex p-14 inkopen", mins: 15, who: "An", deps: [1], status: "todo", spent: 0 },
       { id: 14, part: "Pre", name: "Verstelbare poten inkopen", mins: 30, who: "An", deps: [1], status: "todo", spent: 0 },
@@ -656,13 +637,13 @@
       // Bak
       { id: 20, part: "Bak", name: "Massief hout halen voor bak", mins: 45, who: "Ied", deps: [19], status: "todo", spent: 0 },
       { id: 21, part: "Bak", name: "Alle onderdelen VSBD - Bruto lengte", mins: 60, who: "An", deps: [20], status: "todo", spent: 0 },
-      { id: 22, part: "Bak", name: "45 graden hoek zagen", mins: 45, who: "Mi", deps: [21], status: "done", spent: 45 },
+      { id: 22, part: "Bak", name: "45 graden hoek zagen", mins: 45, who: "Mi", deps: [21], status: "todo", spent: 0 },
       { id: 23, part: "Bak", name: "CNC frezen voor frontjes", mins: 60, who: "Ied", deps: [9, 21], status: "todo", spent: 0 },
       { id: 24, part: "Bak", name: "Tand verbinding uittekenen", mins: 30, who: "An", deps: [5, 21], status: "todo", spent: 0 },
       { id: 25, part: "Bak", name: "Tand verbinding frezen", mins: 90, who: "Ied", deps: [24], status: "todo", spent: 0 },
       { id: 26, part: "Bak", name: "Lip en groef tussenschotjes aftekenen", mins: 30, who: "An", deps: [21], status: "todo", spent: 0 },
       { id: 27, part: "Bak", name: "Lip en groef tussenschotjes frezen", mins: 60, who: "Mi", deps: [26], status: "todo", spent: 0 },
-      { id: 28, part: "Bak", name: "Onderplank op maat zagen", mins: 15, who: "Ied", deps: [20], status: "done", spent: 15 },
+      { id: 28, part: "Bak", name: "Onderplank op maat zagen", mins: 15, who: "Ied", deps: [20], status: "todo", spent: 0 },
       { id: 29, part: "Bak", name: "Onderplank fineren", mins: 30, who: "Mi", deps: [18, 28], status: "todo", spent: 0 },
       { id: 30, part: "Bak", name: "Onderplank verven", mins: 45, who: "Mi", deps: [29], status: "todo", spent: 0 },
       { id: 31, part: "Bak", name: "Lip en groef frezen, zijkanten en onderplank", mins: 60, who: "Mi", deps: [28, 21], status: "todo", spent: 0 },
@@ -753,7 +734,7 @@
       note: ""
     }));
 
-    const STORAGE_KEY = "repro_meubel_planning_v3";
+    const STORAGE_KEY = "repro_meubel_planning_v4_zero";
     let state = loadState();
     let currentTab = "all";
     let pendingBlockedTaskId = null;
@@ -787,13 +768,14 @@
     }
 
     function resetData() {
-      const ok = window.confirm("Weet je zeker dat je alle voortgang, minuten en notities wilt resetten naar de beginstand?");
+      const ok = window.confirm("Weet je zeker dat je alles op 0 wilt resetten?");
       if (!ok) return;
       state = cloneInitial();
       try {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem("repro_meubel_planning_v1");
         localStorage.removeItem("repro_meubel_planning_v2");
+        localStorage.removeItem("repro_meubel_planning_v3");
       } catch (e) {}
       saveState();
       render();
@@ -864,7 +846,7 @@
       const missing = missingDeps(task);
       document.getElementById("depModalTitle").textContent = `Taak #${task.id}: ${task.name}`;
       document.getElementById("depModalDesc").innerHTML =
-        `Deze taak wacht nog op <strong>${missing.length === 1 ? "deze taak" : "deze taken"}</strong>. Heb je die al gedaan?`;
+        `Heb je deze taak/taken al gedaan voordat je deze taak op <strong>Mee bezig</strong> zet?`;
 
       document.getElementById("depModalList").innerHTML = missing.map(depId => {
         const depTask = state.tasks.find(t => t.id === depId);
@@ -945,7 +927,7 @@
 
     function updateNames() {
       state.names.An = document.getElementById("nameAn").value.trim() || "Anna";
-      state.names.Mi = document.getElementById("nameMi").value.trim() || "Miri";
+      state.names.Mi = document.getElementById("nameMi").value.trim() || "Mirianna";
       state.names.Ied = document.getElementById("nameIed").value.trim() || "Iedereen";
       saveState();
       render();
@@ -998,11 +980,11 @@
 
     function renderTabNames() {
       document.getElementById("tabAn").innerHTML = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
         <span>${state.names.An}</span>
       `;
       document.getElementById("tabMi").innerHTML = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
         <span>${state.names.Mi}</span>
       `;
     }
@@ -1061,6 +1043,13 @@
       `;
     }
 
+    function shortWhoLabel(who) {
+      if (who === "An") return state.names.An === "Anna" ? "An" : state.names.An.slice(0, 3);
+      if (who === "Mi") return state.names.Mi === "Mirianna" ? "Mi" : state.names.Mi.slice(0, 3);
+      if (who === "Ied") return state.names.Ied === "Iedereen" ? "Ied" : state.names.Ied.slice(0, 3);
+      return who;
+    }
+
     function renderTasks() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const part = document.getElementById("partFilter").value;
@@ -1088,24 +1077,23 @@
         const missing = missingDeps(t);
         const blocked = t.status !== "done" && missing.length > 0;
         const rowClass = t.status === "doing" ? "doing" : t.status === "done" ? "done" : blocked ? "blocked" : "";
-        const depHtml = t.deps.length
+        const depBadge = t.deps.length
           ? (blocked
-              ? `<span class="badge blocked">Wacht op: #${missing.join(", #")}</span>`
-              : `<span class="badge ready">Voldaan (#${t.deps.join(", #")})</span>`)
-          : `<span style="color:var(--muted);font-size:0.76rem;">Geen</span>`;
+              ? `<span class="badge blocked">Afk: #${missing.join(",#")}</span>`
+              : `<span class="badge ready">Afk: #${t.deps.join(",#")}</span>`)
+          : `<span class="badge none-dep">Afk: -</span>`;
 
         return `
           <div class="task-row ${rowClass}">
             <div class="cell-part"><span class="badge-part">${t.part}</span></div>
             <div class="cell-name">
               <div class="title">#${t.id} ${t.name}</div>
+              <div class="cell-submeta">
+                <span class="mini-planned">${t.mins}m</span>
+                <span class="badge ${whoClass[t.who] || ""}">${shortWhoLabel(t.who)}</span>
+                ${depBadge}
+              </div>
             </div>
-            <div class="cell-info-stack">
-              <span class="badge ${whoClass[t.who] || ""}">${state.names[t.who] || t.who}</span>
-              ${depHtml}
-              <span class="meta" style="font-size:0.76rem;color:#cbd5e1;white-space:nowrap;">Gepland: ${t.mins} min</span>
-            </div>
-            <div></div>
             <div class="cell-time">${t.spent || 0} min</div>
             <div class="cell-time-edit">
               <button type="button" onclick="addTime(${t.id}, 15)">+15m</button>

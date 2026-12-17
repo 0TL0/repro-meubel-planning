@@ -244,11 +244,17 @@
     .filters input[type="text"] { flex: 1; min-width: 180px; }
 
     /* Compacte afstand tussen Onderdeel - Taaknaam - Wie - Afhankelijk */
-    .task-grid-header, .task-row {
+    .task-row {
       display: grid;
-      grid-template-columns: 76px minmax(190px, 1.35fr) 104px 132px 96px 142px 142px;
-      gap: 6px;
+      grid-template-columns: 76px minmax(180px, auto) auto 1fr 96px 142px 142px;
+      gap: 8px;
       align-items: center;
+    }
+    .cell-info-stack {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
     .task-grid-header {
       padding: 7px 12px;
@@ -508,15 +514,7 @@
         </select>
       </div>
 
-      <div class="task-grid-header">
-        <div>Onderdeel</div>
-        <div>Taaknaam</div>
-        <div>Wie doet het</div>
-        <div>Afhankelijk van</div>
-        <div>Bestede tijd</div>
-        <div>Tijdverandering</div>
-        <div>Status</div>
-      </div>
+
       <div class="task-list" id="taskList"></div>
     </div>
 
@@ -1101,10 +1099,13 @@
             <div class="cell-part"><span class="badge-part">${t.part}</span></div>
             <div class="cell-name">
               <div class="title">#${t.id} ${t.name}</div>
-              <div class="meta">Gepland: ${t.mins} min</div>
             </div>
-            <div><span class="badge ${whoClass[t.who] || ""}">${state.names[t.who] || t.who}</span></div>
-            <div class="cell-deps">${depHtml}</div>
+            <div class="cell-info-stack">
+              <span class="badge ${whoClass[t.who] || ""}">${state.names[t.who] || t.who}</span>
+              ${depHtml}
+              <span class="meta" style="font-size:0.76rem;color:#cbd5e1;white-space:nowrap;">Gepland: ${t.mins} min</span>
+            </div>
+            <div></div>
             <div class="cell-time">${t.spent || 0} min</div>
             <div class="cell-time-edit">
               <button type="button" onclick="addTime(${t.id}, 15)">+15m</button>

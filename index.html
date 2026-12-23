@@ -6,40 +6,40 @@
   <title>Repro Meubel Planning — Anna &amp; Mirianna</title>
   <style>
     :root {
-      --bg-top: #f5efe6;
-      --bg-mid: #efe6d8;
-      --bg-bottom: #e8dccb;
-      --card-bg: #fbf8f3;
-      --card-hover: #f2ebe0;
-      --forest-dark: #143625;
-      --forest: #1f4e36;
-      --forest-mid: #2f6b4b;
-      --forest-soft: #d9e6dd;
-      --border: #c9d5cc;
-      --text: #1c241f;
-      --text-muted: #526158;
-      --todo-bg: #ece5d9;
-      --todo-text: #344038;
-      --doing-bg: #f6e7c8;
-      --doing-text: #7a4b00;
-      --done-bg: #d4e8da;
-      --done-text: #14452c;
-      --blocked-bg: #f7dada;
-      --blocked-text: #7f1d1d;
+      --bg-top: #e3dacb;
+      --bg-mid: #dad0bf;
+      --bg-bottom: #d0c4b0;
+      --card-bg: #ebe4d8;
+      --card-hover: #e1d7c6;
+      --forest-dark: #1b3829;
+      --forest: #244a37;
+      --forest-mid: #37634c;
+      --forest-soft: #c9d6cd;
+      --border: #b8c4ba;
+      --text: #222b25;
+      --text-muted: #56635b;
+      --todo-bg: #d8cfc0;
+      --todo-text: #2f3a33;
+      --doing-bg: #e8d5ae;
+      --doing-text: #6b4205;
+      --done-bg: #c4d9ca;
+      --done-text: #19442e;
+      --blocked-bg: #e8c9c9;
+      --blocked-text: #6f2222;
 
-      /* Categorie-kleuren (forest-harmonieus) */
-      --cat-pre: #3b5949;
-      --cat-pre-bg: #e2ebe5;
-      --cat-bak: #7c4d2b;
-      --cat-bak-bg: #f3e4d8;
-      --cat-klep: #2d5f5d;
-      --cat-klep-bg: #dceceb;
-      --cat-down: #3e5268;
-      --cat-down-bg: #e0e7ef;
-      --cat-plint: #5b4965;
-      --cat-plint-bg: #eae3ee;
-      --cat-extra: #6b5e2e;
-      --cat-extra-bg: #efe9d4;
+      /* Duidelijke, verzadigde categorie-kleuren */
+      --cat-pre: #1f5c3d;
+      --cat-pre-bg: #cde3d7;
+      --cat-bak: #9a4f1d;
+      --cat-bak-bg: #f0d7c4;
+      --cat-klep: #1a6266;
+      --cat-klep-bg: #c7e3e5;
+      --cat-down: #2b4f78;
+      --cat-down-bg: #ccdbee;
+      --cat-plint: #5c3b73;
+      --cat-plint-bg: #ded0ea;
+      --cat-extra: #75611a;
+      --cat-extra-bg: #eae0b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -252,7 +252,7 @@
     .task-list { display: flex; flex-direction: column; gap: 8px; }
     .task-row {
       display: grid;
-      grid-template-columns: 76px 1fr 92px 136px 138px;
+      grid-template-columns: 92px 1fr 92px 136px 138px;
       gap: 10px;
       align-items: center;
       background: var(--card-bg);
@@ -277,11 +277,15 @@
 
     .cell-part .badge-part {
       display: inline-flex;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 7px;
-      border: 1px solid transparent;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid currentColor;
     }
     .badge-part.cat-Pre { background: var(--cat-pre-bg); color: var(--cat-pre); border-color: rgba(59, 89, 73, 0.35); }
     .badge-part.cat-Bak { background: var(--cat-bak-bg); color: var(--cat-bak); border-color: rgba(124, 77, 43, 0.35); }
@@ -841,6 +845,7 @@ const INITIAL_TASKS = [
     const SHEET_SYNC_URL = "https://script.google.com/macros/s/AKfycbyYoQdsZeZP1n1EOFVQzpR7gnD1MuQ5TkPlH-3PcFG1jpqN9tYCcmaT6Yt1Jsd5qr4qkg/exec";
     const SYNC_POLL_MS = 8000;
     let lastSyncedAt = "";
+    let lastLocalEditAt = 0;
     let isSavingRemote = false;
     let pendingPushTimer = null;
     let queuedPush = false;
@@ -853,6 +858,7 @@ const INITIAL_TASKS = [
     }
 
     function saveState(skipRemote = false) {
+      lastLocalEditAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
@@ -920,6 +926,9 @@ const INITIAL_TASKS = [
           return;
         }
 
+        if (!forceApply && (Date.now() - lastLocalEditAt) < 12000) {
+          return;
+        }
         const activeTag = document.activeElement && document.activeElement.tagName;
         if (!forceApply && (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT")) {
           return;
@@ -1056,7 +1065,12 @@ const INITIAL_TASKS = [
             if (cb.checked) {
               const depId = parseInt(cb.dataset.depId, 10);
               const depTask = state.tasks.find(x => x.id === depId);
-              if (depTask) depTask.status = "done";
+              if (depTask) {
+                depTask.status = "done";
+                if ((!depTask.spent || depTask.spent === 0) && depTask.mins > 0) {
+                  depTask.spent = depTask.mins;
+                }
+              }
             }
           });
         }
@@ -1079,6 +1093,9 @@ const INITIAL_TASKS = [
       }
 
       t.status = nextStatus;
+      if (nextStatus === "done" && (!t.spent || t.spent === 0) && t.mins > 0) {
+        t.spent = t.mins;
+      }
       saveState();
       render();
     }

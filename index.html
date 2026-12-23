@@ -113,6 +113,20 @@
     button:hover { background: var(--glass-hover); border-color: rgba(74, 222, 128, 0.55); }
     button.primary { background: #16a34a; color: #fff; border-color: #4ade80; }
     button.danger { border-color: rgba(248, 113, 113, 0.5); color: #fecaca; background: rgba(127, 29, 29, 0.35); }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      color: #bbf7d0;
+      white-space: nowrap;
+    }
+    .sync-badge.syncing { border-color: #f59e0b; color: #fde68a; background: rgba(245, 158, 11, 0.16); }
+    .sync-badge.error { border-color: #ef4444; color: #fecaca; background: rgba(127, 29, 29, 0.35); }
 
     .container { max-width: 1380px; margin: 18px auto 0 auto; padding: 0 16px; }
 
@@ -399,6 +413,8 @@
         <span>Repro Meubel Planning</span>
       </div>
       <div class="actions">
+        <span id="syncStatusBadge" class="sync-badge" title="Status van Google Sheet synchronisatie">Sync: lokaal</span>
+        <button type="button" onclick="pullStateFromSheet(true)">Nu syncen</button>
         <button type="button" onclick="exportData()">Exporteer JSON</button>
         <button type="button" onclick="document.getElementById('importFile').click()">Importeer JSON</button>
         <input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)" />
@@ -688,7 +704,7 @@ const INITIAL_TASKS = [
       note: ""
     }));
 
-    const STORAGE_KEY = "repro_meubel_planning_v10_user_schedule";
+    const STORAGE_KEY = "repro_meubel_planning_v11_sheet_sync";
     let state = loadState();
     let currentTab = "all";
     let pendingBlockedTaskId = null;
@@ -727,10 +743,107 @@ const INITIAL_TASKS = [
       return cloneInitial();
     }
 
-    function saveState() {
+    const SHEET_SYNC_URL = "https://script.google.com/macros/s/AKfycbyYoQdsZeZP1n1EOFVQzpR7gnD1MuQ5TkPlH-3PcFG1jpqN9tYCcmaT6Yt1Jsd5qr4qkg/exec";
+    const SYNC_POLL_MS = 8000;
+    let lastSyncedAt = "";
+    let isSavingRemote = false;
+    let pendingPushTimer = null;
+    let queuedPush = false;
+
+    function setSyncBadge(text, mode = "ok") {
+      const el = document.getElementById("syncStatusBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "sync-badge" + (mode === "syncing" ? " syncing" : mode === "error" ? " error" : "");
+    }
+
+    function saveState(skipRemote = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+      if (!skipRemote) {
+        schedulePushToSheet();
+      }
+    }
+
+    function schedulePushToSheet() {
+      if (!SHEET_SYNC_URL) return;
+      queuedPush = true;
+      if (pendingPushTimer) clearTimeout(pendingPushTimer);
+      pendingPushTimer = setTimeout(() => {
+        pendingPushTimer = null;
+        flushPushQueue();
+      }, 400);
+    }
+
+    async function flushPushQueue() {
+      if (!SHEET_SYNC_URL || isSavingRemote || !queuedPush) return;
+      queuedPush = false;
+      isSavingRemote = true;
+      setSyncBadge("Sync: opslaan...", "syncing");
+      try {
+        const res = await fetch(SHEET_SYNC_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ state })
+        });
+        const json = await res.json();
+        if (json && json.ok) {
+          if (json.updated_at) lastSyncedAt = json.updated_at;
+          setSyncBadge("Sync: live", "ok");
+        } else {
+          setSyncBadge("Sync: fout", "error");
+        }
+      } catch (e) {
+        console.warn("Sheet push mislukt:", e);
+        setSyncBadge("Sync: lokaal (fout)", "error");
+      } finally {
+        isSavingRemote = false;
+        if (queuedPush) flushPushQueue();
+      }
+    }
+
+    async function pullStateFromSheet(forceApply = false) {
+      if (!SHEET_SYNC_URL || isSavingRemote || queuedPush) return;
+      if (forceApply) setSyncBadge("Sync: ophalen...", "syncing");
+      try {
+        const res = await fetch(`${SHEET_SYNC_URL}?t=${Date.now()}`);
+        const json = await res.json();
+        if (!json || !json.ok) {
+          setSyncBadge("Sync: fout", "error");
+          return;
+        }
+        if (!json.state || !Array.isArray(json.state.tasks)) {
+          // Sheet is nog leeg: eenmalig huidige planning pushen
+          setSyncBadge("Sync: initialiseren...", "syncing");
+          queuedPush = true;
+          await flushPushQueue();
+          return;
+        }
+        if (!forceApply && json.updated_at && json.updated_at === lastSyncedAt) {
+          setSyncBadge("Sync: live", "ok");
+          return;
+        }
+
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        if (!forceApply && (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT")) {
+          return;
+        }
+
+        lastSyncedAt = json.updated_at || "";
+        if (!json.state.names) json.state.names = { ...INITIAL_NAMES };
+        if (!Array.isArray(json.state.weeks)) json.state.weeks = JSON.parse(JSON.stringify(INITIAL_WEEKS));
+        normalizeTasks(json.state.tasks);
+        state = json.state;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        render();
+        setSyncBadge("Sync: live", "ok");
+      } catch (e) {
+        console.warn("Sheet pull mislukt:", e);
+        setSyncBadge("Sync: offline", "error");
+      }
     }
 
     function resetData() {
@@ -1262,6 +1375,8 @@ const INITIAL_TASKS = [
     }
 
     render();
+    pullStateFromSheet(true);
+    setInterval(() => pullStateFromSheet(false), SYNC_POLL_MS);
   </script>
 </body>
 </html>

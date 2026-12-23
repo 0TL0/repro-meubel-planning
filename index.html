@@ -6,27 +6,46 @@
   <title>Repro Meubel Planning — Anna &amp; Mirianna</title>
   <style>
     :root {
-      --bg-top: #000000;
-      --bg-mid: #051109;
-      --bg-bottom: #0d2416;
-      --glass-bg: rgba(255, 255, 255, 0.08);
-      --glass-hover: rgba(255, 255, 255, 0.14);
-      --glass-border: rgba(34, 197, 94, 0.35);
-      --text: #f3f4f6;
-      --todo-bg: rgba(255, 255, 255, 0.12);
-      --todo-text: #e5e7eb;
-      --doing-bg: rgba(245, 158, 11, 0.26);
-      --doing-text: #fde68a;
-      --done-bg: rgba(16, 185, 129, 0.2);
-      --done-text: #a7f3d0;
-      --blocked-bg: rgba(239, 68, 68, 0.22);
-      --blocked-text: #fecaca;
+      --bg-top: #f5efe6;
+      --bg-mid: #efe6d8;
+      --bg-bottom: #e8dccb;
+      --card-bg: #fbf8f3;
+      --card-hover: #f2ebe0;
+      --forest-dark: #143625;
+      --forest: #1f4e36;
+      --forest-mid: #2f6b4b;
+      --forest-soft: #d9e6dd;
+      --border: #c9d5cc;
+      --text: #1c241f;
+      --text-muted: #526158;
+      --todo-bg: #ece5d9;
+      --todo-text: #344038;
+      --doing-bg: #f6e7c8;
+      --doing-text: #7a4b00;
+      --done-bg: #d4e8da;
+      --done-text: #14452c;
+      --blocked-bg: #f7dada;
+      --blocked-text: #7f1d1d;
+
+      /* Categorie-kleuren (forest-harmonieus) */
+      --cat-pre: #3b5949;
+      --cat-pre-bg: #e2ebe5;
+      --cat-bak: #7c4d2b;
+      --cat-bak-bg: #f3e4d8;
+      --cat-klep: #2d5f5d;
+      --cat-klep-bg: #dceceb;
+      --cat-down: #3e5268;
+      --cat-down-bg: #e0e7ef;
+      --cat-plint: #5b4965;
+      --cat-plint-bg: #eae3ee;
+      --cat-extra: #6b5e2e;
+      --cat-extra-bg: #efe9d4;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
     body {
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
       color: var(--text);
       line-height: 1.4;
       padding-bottom: 70px;
@@ -34,12 +53,13 @@
     }
 
     header {
-      background: rgba(5, 17, 9, 0.94);
-      border-bottom: 1px solid #15803d;
+      background: var(--forest-dark);
+      border-bottom: 3px solid var(--forest-mid);
       padding: 14px 24px 0 24px;
       position: sticky;
       top: 0;
       z-index: 30;
+      box-shadow: 0 4px 16px rgba(20, 54, 37, 0.14);
     }
 
     .header-inner {
@@ -59,7 +79,7 @@
       gap: 10px;
       font-size: 1.3rem;
       font-weight: 700;
-      color: #f0fdf4;
+      color: #f5efe6;
     }
 
     .brand-badge {
@@ -69,8 +89,8 @@
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      background: rgba(34, 197, 94, 0.16);
-      border: 1px solid rgba(74, 222, 128, 0.45);
+      background: rgba(245, 239, 230, 0.14);
+      border: 1px solid rgba(217, 230, 221, 0.4);
     }
 
     .header-progress-wrap {
@@ -82,19 +102,19 @@
       gap: 12px;
     }
 
-    .header-progress-label { font-size: 0.78rem; color: #bbf7d0; white-space: nowrap; font-weight: 600; }
+    .header-progress-label { font-size: 0.78rem; color: #e2ebe5; white-space: nowrap; font-weight: 600; }
     .header-progress-track {
       flex: 1;
       height: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(34, 197, 94, 0.3);
+      background: rgba(245, 239, 230, 0.16);
+      border: 1px solid rgba(217, 230, 221, 0.3);
       border-radius: 999px;
       overflow: hidden;
     }
     .header-progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #15803d, #22c55e, #86efac);
+      background: linear-gradient(90deg, #5d9c75, #8bc49f, #d9e6dd);
       transition: width 0.2s ease;
     }
 
@@ -102,17 +122,29 @@
 
     button {
       cursor: pointer;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
-      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--forest-dark);
       padding: 7px 12px;
       border-radius: 8px;
       font-size: 0.84rem;
-      font-weight: 500;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
     }
-    button:hover { background: var(--glass-hover); border-color: rgba(74, 222, 128, 0.55); }
-    button.primary { background: #16a34a; color: #fff; border-color: #4ade80; }
-    button.danger { border-color: rgba(248, 113, 113, 0.5); color: #fecaca; background: rgba(127, 29, 29, 0.35); }
+    button:hover { background: var(--card-hover); border-color: var(--forest-mid); }
+    header button {
+      background: rgba(245, 239, 230, 0.12);
+      border-color: rgba(217, 230, 221, 0.35);
+      color: #f5efe6;
+    }
+    header button:hover {
+      background: rgba(245, 239, 230, 0.22);
+      border-color: #d9e6dd;
+    }
+    button.primary { background: var(--forest); color: #f5efe6; border-color: var(--forest-dark); }
+    button.primary:hover { background: var(--forest-dark); }
+    button.danger { border-color: #d99999; color: #7f1d1d; background: #f9e3e3; }
+    header button.danger { border-color: rgba(248, 113, 113, 0.55); color: #fecaca; background: rgba(127, 29, 29, 0.45); }
     .sync-badge {
       display: inline-flex;
       align-items: center;
@@ -120,13 +152,13 @@
       border-radius: 8px;
       font-size: 0.78rem;
       font-weight: 600;
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      background: rgba(255, 255, 255, 0.06);
-      color: #bbf7d0;
+      border: 1px solid rgba(217, 230, 221, 0.45);
+      background: rgba(217, 230, 221, 0.16);
+      color: #d9e6dd;
       white-space: nowrap;
     }
-    .sync-badge.syncing { border-color: #f59e0b; color: #fde68a; background: rgba(245, 158, 11, 0.16); }
-    .sync-badge.error { border-color: #ef4444; color: #fecaca; background: rgba(127, 29, 29, 0.35); }
+    .sync-badge.syncing { border-color: #f59e0b; color: #fde68a; background: rgba(245, 158, 11, 0.22); }
+    .sync-badge.error { border-color: #ef4444; color: #fecaca; background: rgba(127, 29, 29, 0.42); }
 
     .container { max-width: 1380px; margin: 18px auto 0 auto; padding: 0 16px; }
 
@@ -136,7 +168,7 @@
       flex-wrap: wrap;
       padding-bottom: 14px;
       margin-bottom: 16px;
-      border-bottom: 1px solid #15803d;
+      border-bottom: 1px solid var(--border);
     }
     .tab {
       display: inline-flex;
@@ -144,80 +176,123 @@
       gap: 6px;
       padding: 8px 15px;
       border-radius: 9px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
+      border: 1px solid var(--border);
+      background: var(--card-bg);
       font-weight: 600;
-      color: #d1d5db;
+      color: var(--forest);
     }
     .tab.active {
-      background: #15803d;
-      color: #fff;
-      border-color: #4ade80;
+      background: var(--forest);
+      color: #f5efe6;
+      border-color: var(--forest-dark);
     }
 
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .stat-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 13px 15px;
+      box-shadow: 0 2px 6px rgba(20, 54, 37, 0.05);
     }
-    .stat-label { font-size: 0.74rem; color: #a7f3d0; text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-value { font-size: 1.25rem; font-weight: 700; margin-top: 2px; color: #ffffff; }
-    .progress-bar { height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; margin-top: 7px; }
-    .progress-fill { height: 100%; background: #22c55e; width: 0%; }
+    .stat-label { font-size: 0.74rem; color: var(--forest-mid); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    .stat-value { font-size: 1.25rem; font-weight: 700; margin-top: 2px; color: var(--forest-dark); }
+    .progress-bar { height: 7px; background: #e1d8c9; border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .progress-fill { height: 100%; background: var(--forest-mid); width: 0%; }
+
+    .cat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .cat-chip.Pre { background: var(--cat-pre-bg); color: var(--cat-pre); border-color: rgba(59, 89, 73, 0.35); }
+    .cat-chip.Bak { background: var(--cat-bak-bg); color: var(--cat-bak); border-color: rgba(124, 77, 43, 0.35); }
+    .cat-chip.Klep { background: var(--cat-klep-bg); color: var(--cat-klep); border-color: rgba(45, 95, 93, 0.35); }
+    .cat-chip.Down { background: var(--cat-down-bg); color: var(--cat-down); border-color: rgba(62, 82, 104, 0.35); }
+    .cat-chip.Plint { background: var(--cat-plint-bg); color: var(--cat-plint); border-color: rgba(91, 73, 101, 0.35); }
+    .cat-chip.Extra { background: var(--cat-extra-bg); color: var(--cat-extra); border-color: rgba(107, 94, 46, 0.35); }
+    .cat-chip.active { box-shadow: 0 0 0 2px var(--forest-dark); }
 
     .filters {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 12px;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      border: 1px solid var(--border);
       padding: 10px 12px;
       border-radius: 12px;
       align-items: center;
     }
     .filters input, .filters select, .admin-panel input, .admin-panel select, textarea {
       padding: 7px 10px;
-      border: 1px solid rgba(74, 222, 128, 0.35);
+      border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.84rem;
-      background: rgba(7, 23, 13, 0.92);
+      background: #ffffff;
       color: var(--text);
     }
     .filters input[type="text"] { flex: 1; min-width: 180px; }
 
-    .task-list { display: flex; flex-direction: column; gap: 7px; }
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
     .task-row {
       display: grid;
-      grid-template-columns: 72px 1fr 92px 136px 136px;
-      gap: 8px;
+      grid-template-columns: 76px 1fr 92px 136px 138px;
+      gap: 10px;
       align-items: center;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid #14532d;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--forest);
       border-radius: 10px;
       padding: 9px 12px;
+      box-shadow: 0 1px 4px rgba(20, 54, 37, 0.04);
+      cursor: pointer;
+      transition: background 0.14s, transform 0.1s;
     }
-    .task-row:hover { background: rgba(255, 255, 255, 0.12); border-color: #16a34a; }
-    .task-row.doing { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
-    .task-row.done { opacity: 0.62; background: rgba(255, 255, 255, 0.04); }
-    .task-row.blocked { border-left: 4px solid #ef4444; }
+    .task-row:hover { background: var(--card-hover); border-color: var(--forest-mid); }
+    .task-row.cat-Pre { border-left-color: var(--cat-pre); }
+    .task-row.cat-Bak { border-left-color: var(--cat-bak); }
+    .task-row.cat-Klep { border-left-color: var(--cat-klep); }
+    .task-row.cat-Down { border-left-color: var(--cat-down); }
+    .task-row.cat-Plint { border-left-color: var(--cat-plint); }
+    .task-row.cat-Extra { border-left-color: var(--cat-extra); }
+    .task-row.doing { background: #fbf4e4; border-top-color: #d9a441; border-right-color: #d9a441; border-bottom-color: #d9a441; }
+    .task-row.done { opacity: 0.65; background: #edf3ee; }
+    .task-row.blocked { box-shadow: inset 0 0 0 1px rgba(185, 28, 28, 0.25); }
 
     .cell-part .badge-part {
       display: inline-flex;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 3px 7px;
+      padding: 3px 8px;
       border-radius: 7px;
-      background: rgba(22, 163, 74, 0.25);
-      color: #dcfce7;
-      border: 1px solid rgba(74, 222, 128, 0.45);
+      border: 1px solid transparent;
     }
+    .badge-part.cat-Pre { background: var(--cat-pre-bg); color: var(--cat-pre); border-color: rgba(59, 89, 73, 0.35); }
+    .badge-part.cat-Bak { background: var(--cat-bak-bg); color: var(--cat-bak); border-color: rgba(124, 77, 43, 0.35); }
+    .badge-part.cat-Klep { background: var(--cat-klep-bg); color: var(--cat-klep); border-color: rgba(45, 95, 93, 0.35); }
+    .badge-part.cat-Down { background: var(--cat-down-bg); color: var(--cat-down); border-color: rgba(62, 82, 104, 0.35); }
+    .badge-part.cat-Plint { background: var(--cat-plint-bg); color: var(--cat-plint); border-color: rgba(91, 73, 101, 0.35); }
+    .badge-part.cat-Extra { background: var(--cat-extra-bg); color: var(--cat-extra); border-color: rgba(107, 94, 46, 0.35); }
 
-    .cell-name .title { font-weight: 600; font-size: 0.91rem; color: #ffffff; }
-    .cell-submeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; font-size: 0.71rem; color: #cbd5e1; }
-    .mini-planned { color: #cbd5e1; font-size: 0.71rem; white-space: nowrap; }
+    .cell-name .title { font-weight: 600; font-size: 0.92rem; color: var(--forest-dark); }
+    .cell-submeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; font-size: 0.71rem; color: var(--text-muted); }
+    .mini-planned { color: var(--text-muted); font-size: 0.72rem; white-space: nowrap; font-weight: 600; }
 
     .badge {
       display: inline-flex;
@@ -228,21 +303,21 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .badge.an { background: rgba(59, 130, 246, 0.26); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.55); }
-    .badge.mi { background: rgba(249, 115, 22, 0.26); color: #fed7aa; border: 1px solid rgba(251, 146, 60, 0.55); }
-    .badge.ied { background: rgba(168, 85, 247, 0.26); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.55); }
-    .badge.wk { background: rgba(34, 197, 94, 0.16); color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.35); }
-    .badge.unplanned { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
-    .badge.blocked { background: var(--blocked-bg); color: var(--blocked-text); border: 1px solid rgba(248, 113, 113, 0.45); }
-    .badge.ready { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.4); }
-    .badge.none-dep { background: rgba(255, 255, 255, 0.06); color: #9ca3af; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .badge.an { background: #dce8f2; color: #1d4e78; border: 1px solid #aac7df; }
+    .badge.mi { background: #f6e4d6; color: #8c4514; border: 1px solid #e0bda0; }
+    .badge.ied { background: #e8e0f0; color: #543773; border: 1px solid #c9b9dc; }
+    .badge.wk { background: var(--forest-soft); color: var(--forest-dark); border: 1px solid #b1c9b8; }
+    .badge.unplanned { background: #eae4da; color: #5c635f; border: 1px solid #d4ccc0; }
+    .badge.blocked { background: var(--blocked-bg); color: var(--blocked-text); border: 1px solid #dfa3a3; }
+    .badge.ready { background: #d4e8da; color: #14452c; border: 1px solid #a2cbb0; }
+    .badge.none-dep { background: #f0ebe2; color: #6c736f; border: 1px solid #ddd6ca; }
 
     .cell-time {
       font-size: 0.8rem;
       font-weight: 700;
-      color: #f0fdf4;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(20, 83, 45, 0.8);
+      color: var(--forest-dark);
+      background: #efe9de;
+      border: 1px solid var(--border);
       padding: 4px 7px;
       border-radius: 7px;
       text-align: center;
@@ -250,22 +325,23 @@
     .cell-time-edit { display: flex; gap: 4px; flex-wrap: wrap; }
     .cell-time-edit button { padding: 4px 6px; font-size: 0.73rem; }
     .status-btn { width: 100%; font-size: 0.75rem; padding: 6px 8px; border-radius: 7px; font-weight: 700; border: 1px solid transparent; }
-    .status-todo { background: var(--todo-bg); color: var(--todo-text); border-color: rgba(255, 255, 255, 0.22); }
-    .status-doing { background: var(--doing-bg); color: var(--doing-text); border-color: #f59e0b; }
-    .status-done { background: var(--done-bg); color: var(--done-text); border-color: #10b981; }
+    .status-todo { background: var(--todo-bg); color: var(--todo-text); border-color: #d4cbbd; }
+    .status-doing { background: var(--doing-bg); color: var(--doing-text); border-color: #d9a441; }
+    .status-done { background: var(--done-bg); color: var(--done-text); border-color: #7eb08e; }
 
     .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 14px; }
     .week-card {
-      background: var(--glass-bg);
-      border: 1.5px solid #14532d;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      box-shadow: 0 2px 6px rgba(20, 54, 37, 0.05);
     }
-    .week-card h3 { font-size: 1rem; display: flex; justify-content: space-between; align-items: center; color: #dcfce7; }
-    .week-card .week-meta { font-size: 0.73rem; color: #86efac; display: flex; justify-content: space-between; gap: 6px; }
+    .week-card h3 { font-size: 1rem; display: flex; justify-content: space-between; align-items: center; color: var(--forest-dark); }
+    .week-card .week-meta { font-size: 0.73rem; color: var(--forest-mid); display: flex; justify-content: space-between; gap: 6px; font-weight: 600; }
 
     .two-day-cols {
       display: grid;
@@ -273,11 +349,11 @@
       gap: 8px;
       margin-top: 2px;
       padding-top: 6px;
-      border-top: 1px solid rgba(74, 222, 128, 0.22);
+      border-top: 1px solid var(--border);
     }
     .day-col {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(74, 222, 128, 0.22);
+      background: #f2ebe0;
+      border: 1px solid var(--border);
       border-radius: 9px;
       padding: 7px;
       display: flex;
@@ -291,11 +367,11 @@
       align-items: center;
       font-size: 0.72rem;
       font-weight: 700;
-      color: #a7f3d0;
+      color: var(--forest-dark);
       padding-bottom: 4px;
-      border-bottom: 1px dashed rgba(74, 222, 128, 0.25);
+      border-bottom: 1px dashed #b9c8bd;
     }
-    .day-col-mins { font-weight: 600; color: #86efac; }
+    .day-col-mins { font-weight: 600; color: var(--forest-mid); }
 
     .week-task-item {
       display: flex;
@@ -305,11 +381,20 @@
       font-size: 0.72rem;
       padding: 4px 5px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #fbf8f3;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--forest);
+      cursor: pointer;
     }
-    .week-task-item.done { opacity: 0.55; text-decoration: line-through; }
-    .week-task-item.doing { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+    .week-task-item:hover { background: #ffffff; }
+    .week-task-item.cat-Pre { border-left-color: var(--cat-pre); }
+    .week-task-item.cat-Bak { border-left-color: var(--cat-bak); }
+    .week-task-item.cat-Klep { border-left-color: var(--cat-klep); }
+    .week-task-item.cat-Down { border-left-color: var(--cat-down); }
+    .week-task-item.cat-Plint { border-left-color: var(--cat-plint); }
+    .week-task-item.cat-Extra { border-left-color: var(--cat-extra); }
+    .week-task-item.done { opacity: 0.58; text-decoration: line-through; }
+    .week-task-item.doing { border-color: #d9a441; background: #fbf4e4; }
     .week-task-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
     .week-task-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 118px; }
     .week-task-meta { font-size: 0.66rem; color: #9ca3af; white-space: nowrap; }
@@ -319,18 +404,18 @@
 
     .admin-panel { display: flex; flex-direction: column; gap: 16px; }
     .admin-box {
-      background: var(--glass-bg);
-      border: 1.5px solid #14532d;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 16px;
     }
-    .admin-box h2 { font-size: 1.05rem; margin-bottom: 10px; color: #86efac; }
-    .admin-hint { font-size: 0.8rem; color: #cbd5e1; margin-bottom: 12px; }
+    .admin-box h2 { font-size: 1.05rem; margin-bottom: 10px; color: var(--forest-dark); }
+    .admin-hint { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
     .admin-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
-    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: #cbd5e1; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
     .admin-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.83rem; }
-    .admin-table th, .admin-table td { border-bottom: 1px solid rgba(74, 222, 128, 0.22); padding: 7px 6px; text-align: left; vertical-align: middle; }
-    .admin-table th { color: #86efac; font-size: 0.73rem; text-transform: uppercase; }
+    .admin-table th, .admin-table td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; vertical-align: middle; }
+    .admin-table th { color: var(--forest-mid); font-size: 0.73rem; text-transform: uppercase; }
     .admin-table input, .admin-table select { width: 100%; padding: 4px 6px; font-size: 0.8rem; }
     .admin-week-grid {
       display: grid;
@@ -339,16 +424,16 @@
       margin-top: 10px;
     }
     .admin-week-card {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(74, 222, 128, 0.28);
+      background: #f2ebe0;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .admin-week-card h4 { font-size: 0.88rem; color: #dcfce7; }
-    .admin-day-row { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: #a7f3d0; }
+    .admin-week-card h4 { font-size: 0.88rem; color: var(--forest-dark); }
+    .admin-day-row { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--forest-mid); font-weight: 600; }
     .admin-day-row label { width: 48px; flex-shrink: 0; }
     .admin-day-row input { flex: 1; padding: 5px 8px; font-size: 0.8rem; }
     .hidden { display: none !important; }
@@ -366,22 +451,23 @@
     .modal-card {
       width: 100%;
       max-width: 460px;
-      background: #0c1f13;
-      border: 1.5px solid #22c55e;
+      background: var(--card-bg);
+      border: 2px solid var(--forest);
       border-radius: 14px;
       padding: 20px;
-      color: #f0fdf4;
+      color: var(--text);
+      box-shadow: 0 12px 32px rgba(20, 54, 37, 0.25);
     }
-    .modal-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 8px; color: #fde68a; }
-    .modal-text { font-size: 0.88rem; color: #e5e7eb; margin-bottom: 12px; }
+    .modal-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 8px; color: var(--forest-dark); }
+    .modal-text { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; }
     .modal-dep-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
     .modal-dep-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(74, 222, 128, 0.3);
+      background: #efe9de;
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 0.84rem;
@@ -404,7 +490,7 @@
     <div class="header-inner">
       <div class="brand-title">
         <span class="brand-badge" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d9e6dd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 13h16v5H4z"/>
             <path d="M6 13V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5"/>
             <path d="M6 18v2M18 18v2"/>
@@ -442,6 +528,15 @@
     <div class="stats" id="statsBar"></div>
 
     <div id="tasksView">
+      <div class="cat-legend" id="catLegend">
+        <span>Categorieën:</span>
+        <button type="button" class="cat-chip Pre" onclick="toggleCatFilter('Pre')">Pre</button>
+        <button type="button" class="cat-chip Bak" onclick="toggleCatFilter('Bak')">Bak</button>
+        <button type="button" class="cat-chip Klep" onclick="toggleCatFilter('Klep')">Klep</button>
+        <button type="button" class="cat-chip Down" onclick="toggleCatFilter('Down')">Down</button>
+        <button type="button" class="cat-chip Plint" onclick="toggleCatFilter('Plint')">Plint</button>
+        <button type="button" class="cat-chip Extra" onclick="toggleCatFilter('Extra')">Extra</button>
+      </div>
       <div class="filters">
         <input type="text" id="searchInput" placeholder="Zoek op taaknaam of nummer..." oninput="render()" />
         <select id="partFilter" onchange="render()">
@@ -1160,9 +1255,18 @@ const INITIAL_TASKS = [
       return who;
     }
 
+    function toggleCatFilter(cat) {
+      const sel = document.getElementById("partFilter");
+      sel.value = sel.value === cat ? "" : cat;
+      render();
+    }
+
     function renderTasks() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const part = document.getElementById("partFilter").value;
+      document.querySelectorAll("#catLegend .cat-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent === part);
+      });
       const weekF = document.getElementById("weekFilter").value;
       const status = document.getElementById("statusFilter").value;
 
@@ -1206,8 +1310,8 @@ const INITIAL_TASKS = [
           : `<span class="badge none-dep">Afk: -</span>`;
 
         return `
-          <div class="task-row ${rowClass}">
-            <div class="cell-part"><span class="badge-part">${t.part}</span></div>
+          <div class="task-row cat-${t.part} ${rowClass}" onclick="cycleStatus(${t.id})" title="Klik om status te wijzigen">
+            <div class="cell-part"><span class="badge-part cat-${t.part}">${t.part}</span></div>
             <div class="cell-name">
               <div class="title">#${t.id} ${t.name}</div>
               <div class="cell-submeta">
@@ -1218,12 +1322,12 @@ const INITIAL_TASKS = [
               </div>
             </div>
             <div class="cell-time">${t.spent || 0} min</div>
-            <div class="cell-time-edit">
+            <div class="cell-time-edit" onclick="event.stopPropagation()">
               <button type="button" onclick="addTime(${t.id}, 15)">+15m</button>
               <button type="button" onclick="addTime(${t.id}, 30)">+30m</button>
               <button type="button" onclick="addTime(${t.id}, -15)">-15m</button>
             </div>
-            <div class="cell-status">
+            <div class="cell-status" onclick="event.stopPropagation()">
               <button type="button" class="status-btn status-${t.status}" onclick="cycleStatus(${t.id})">${statusLabels[t.status]}</button>
             </div>
           </div>
@@ -1244,12 +1348,12 @@ const INITIAL_TASKS = [
 
       const itemsHtml = dayTasks.length
         ? dayTasks.map(t => `
-            <div class="week-task-item ${t.status}">
+            <div class="week-task-item cat-${t.part} ${t.status}" onclick="cycleStatus(${t.id})" title="Klik om status te wijzigen: #${t.id} ${t.name} (${t.part})">
               <div class="week-task-left">
                 <span class="badge ${whoClass[t.who] || ""}">${shortWhoLabel(t.who)}</span>
-                <span class="week-task-title" title="#${t.id} ${t.name} (${t.mins}m)">#${t.id} ${t.name}</span>
+                <span class="week-task-title">#${t.id} ${t.name}</span>
               </div>
-              <div style="display:flex;align-items:center;gap:4px;">
+              <div style="display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation()">
                 <span class="week-task-meta">${t.mins}m</span>
                 <button type="button" class="week-task-btn status-${t.status}" onclick="cycleStatus(${t.id})">${statusShort[t.status]}</button>
               </div>
